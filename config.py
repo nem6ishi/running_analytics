@@ -23,6 +23,7 @@ HALF_TARGET_TIME_SEC: int = 7199     # 1時間59分59秒 (サブ2固定目標)
 HALF_OPTIMAL_TIME_SEC: int = 7199    # 1時間59分59秒
 HALF_TARGET_PACE_SEC: float = 341.2  # 5:41/km (1:59:59平均5:41/km・巡航5:35〜5:40/km)
 HALF_TARGET_LABEL: str = "サブ2 (1:59:59)"
+HALF_OFFICIAL_TIME_STR: str = "1:58:02"  # 2026/11/29 ヨロンマラソン公式記録 (サブ2達成)
 
 # 3. フルマラソン目標: 2026/12/06 NAHAマラソン (サブ4.5: 4:29:59 固定目標)
 FULL_RACE_NAME: str = "NAHAマラソン (フル)"
@@ -40,7 +41,7 @@ WARMUP_DISTANCE_KM: float = 3.0
 # 🫀 生理学的パラメータ (Physiological Parameters)
 # ==========================================
 HR_MAX: int = 196                    # 実測最大心拍数 (bpm: 2026-02-05に196bpm記録済)
-HR_RESTING: int = 55                 # 安静時心拍数 (bpm)
+HR_RESTING: int = 76                 # 安静時心拍数 (bpm: Garmin実測最新値)
 
 # 心拍ゾーン定義 (% of HR_MAX)
 HR_ZONES: Dict[str, Dict[str, Any]] = {

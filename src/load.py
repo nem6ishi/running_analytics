@@ -122,13 +122,7 @@ def compute_training_load(
     # 🎯 大規模改善8: レース当日（11/29ヨロン ＆ 12/06 NAHA）までの未来ピーキング予測シミュレーション
     # =========================================================================
     future_workout_plan = {
-        "2026-11-19": (46 * 60, 162, "🔥 8km サブ2巡航ペース走 (5:38/km)"),
-        "2026-11-22": (58 * 60, 162, "🔥 10km サブ2本番ドレスリハーサル走"),
-        "2026-11-25": (32 * 60, 144, "🌱 5km サブ4.5リズム確認ジョグ＋流し"),
-        "2026-11-26": (24 * 60, 152, "✨ 4km 最終刺激入れ (5:38/km)"),
-        "2026-11-29": (119 * 60, 169, "🏁 ヨロンマラソン本番 (ハーフ 1:59:59)"),
-        "2026-12-02": (21 * 60, 132, "🌱 3km 超スロージョグ"),
-        "2026-12-04": (13 * 60, 138, "✨ 2km 最終刺激ジョグ＋流し"),
+        "2026-12-04": (18 * 60, 138, "✨ 2〜3km 超イージー＋流し1本(任意)"),
         "2026-12-06": (269 * 60, 154, "👑 NAHAマラソン本番 (フル 4:29:59)"),
     }
 
@@ -251,8 +245,12 @@ def compute_training_load(
         "labels": peaking_labels,
         "yoron": yoron_readiness,
         "naha": naha_readiness,
+        "yoron_completed": end_dt >= datetime(2026, 11, 29).date(),
         "milestones": milestones,
     }
+
+    naha_tsb_val = naha_readiness["morning_tsb"]
+    naha_tsb_str = f"+{naha_tsb_val}" if naha_tsb_val >= 0 else f"{naha_tsb_val}"
 
     # コンディション評価
     if latest_tsb > 5.0:
@@ -266,10 +264,10 @@ def compute_training_load(
         status_badge = "bg-sky-500/20 text-sky-300 border-sky-500/40"
         status_desc = "適度な負荷と回復の好循環を維持できています。着実な走力向上が期待できる理想的なトレーニング状態です。"
     elif -30.0 <= latest_tsb < -10.0:
-        status_label = "高負荷・強化期 (Overreaching)"
+        status_label = "高負荷・回復優先期 (Overreaching)"
         status_color = "text-amber-400"
         status_badge = "bg-amber-500/20 text-amber-300 border-amber-500/40"
-        status_desc = "現在まさに強化期のピーク負荷中です。11/16からのテーパリングで11/29ヨロン当日朝には TSB +2.1（フレッシュ圏）へ劇的に回復します。"
+        status_desc = f"直近のレース・高負荷トレーニングによる疲労が残っています。今週の完全休養優先リカバリーで、12/06 NAHA当日朝には TSB {naha_tsb_str} へ回復する見込みです。"
     else:
         status_label = "オーバートレーニング注意 (Caution)"
         status_color = "text-rose-400"

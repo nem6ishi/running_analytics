@@ -50,14 +50,21 @@
                     <h3 class="text-base font-black text-white tracking-tight mt-0.5">{{ three_pillars.half_marathon.race_name }}</h3>
                   </div>
                   <div class="text-right shrink-0">
+                    {% if three_pillars.half_marathon.is_completed %}
+                    <div class="px-2.5 py-1 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 font-mono">
+                      <span class="text-[10px] block leading-none">👑 完走・達成</span>
+                      <span class="text-sm font-black leading-tight">サブ2突破</span>
+                    </div>
+                    {% else %}
                     <div class="px-2.5 py-1 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-mono">
                       <span class="text-[10px] block leading-none">本番まであと</span>
                       <span class="text-lg font-black leading-tight">{{ three_pillars.half_marathon.days_left }}<span class="text-xs font-normal ml-0.5">日</span></span>
                     </div>
+                    {% endif %}
                   </div>
                 </div>
 
-                <!-- 目標タイム vs 推定タイム -->
+                <!-- 目標タイム vs 実績/推定タイム -->
                 <div class="grid grid-cols-2 gap-2.5 bg-slate-950/80 p-3 rounded-2xl border border-slate-800/80">
                   <div>
                     <span class="text-[10px] text-slate-400 block">目標: <strong class="text-emerald-400">サブ2達成</strong></span>
@@ -65,14 +72,32 @@
                     <span class="text-[10px] text-slate-400 font-mono block">{{ three_pillars.half_marathon.target_pace_str }}</span>
                   </div>
                   <div class="border-l border-slate-800/80 pl-2.5">
+                    {% if three_pillars.half_marathon.is_completed %}
+                    <span class="text-[10px] text-amber-300 font-bold block">🏆 公式記録</span>
+                    <div class="text-lg sm:text-xl font-black text-amber-300 font-mono tracking-tight mt-0.5">{{ three_pillars.half_marathon.official_time_str }}</div>
+                    <span class="text-[10px] text-emerald-400 font-mono block">平均 {{ three_pillars.half_marathon.actual_pace_str }} /km</span>
+                    {% else %}
                     <span class="text-[10px] text-slate-400 block">現在VDOT推定</span>
                     <div class="text-lg sm:text-xl font-black text-emerald-400 font-mono tracking-tight mt-0.5">{{ three_pillars.half_marathon.est_time_str }}</div>
                     <span class="text-[10px] text-slate-400 font-mono block">{{ three_pillars.half_marathon.est_pace_str }} /km</span>
+                    {% endif %}
                   </div>
                 </div>
 
                 <!-- 実戦KPI -->
                 <div class="grid grid-cols-2 gap-2 text-[11px] font-mono">
+                  {% if three_pillars.half_marathon.is_completed %}
+                  <div class="bg-slate-950/50 px-3 py-2 rounded-xl border border-slate-800/60">
+                    <span class="text-[10px] text-slate-400 font-sans block">実測距離 / 獲得標高</span>
+                    <span class="text-sm font-black text-white">{{ three_pillars.half_marathon.actual_dist_km }}km</span>
+                    <span class="text-[10px] text-amber-300">/ +{{ three_pillars.half_marathon.actual_ascent_m }}m</span>
+                  </div>
+                  <div class="bg-slate-950/50 px-3 py-2 rounded-xl border border-slate-800/60">
+                    <span class="text-[10px] text-slate-400 font-sans block">平均 / 最大心拍</span>
+                    <span class="text-sm font-black text-rose-300">{{ three_pillars.half_marathon.actual_avg_hr }}</span>
+                    <span class="text-[10px] text-slate-400">/ {{ three_pillars.half_marathon.actual_max_hr }} bpm</span>
+                  </div>
+                  {% else %}
                   <div class="bg-slate-950/50 px-3 py-2 rounded-xl border border-slate-800/60">
                     <span class="text-[10px] text-slate-400 font-sans block">最長距離 / 5:38以内連続</span>
                     <span class="text-sm font-black text-white">{{ three_pillars.half_marathon.longest_dist_km }}km</span>
@@ -83,6 +108,7 @@
                     <span class="text-sm font-black text-amber-300">約 {{ three_pillars.half_marathon.est_sessions_left }} 回</span>
                     <span class="text-[10px] text-slate-500">({{ three_pillars.half_marathon.available_days }}日)</span>
                   </div>
+                  {% endif %}
                 </div>
               </div>
 
@@ -707,7 +733,13 @@
                   <h3 class="text-sm font-bold text-slate-200" id="load-chart-title">レース当日までの CTL / ATL / TSB 未来予測シミュレーション</h3>
                   <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-mono">実線=実績 / 破線=予定消化予測</span>
                 </div>
-                <p class="text-[11px] text-slate-400 mt-0.5" id="load-chart-desc">今後の予定メニュー消化時：11/29ヨロン当日朝 TSB +{{ training_load.peaking_forecast.yoron.morning_tsb }} ➔ 12/06 NAHA当日朝 TSB +{{ training_load.peaking_forecast.naha.morning_tsb }} に着地</p>
+                {% set y_tsb = training_load.peaking_forecast.yoron.morning_tsb %}
+                {% set n_tsb = training_load.peaking_forecast.naha.morning_tsb %}
+                {% if training_load.peaking_forecast.yoron_completed %}
+                <p class="text-[11px] text-slate-400 mt-0.5" id="load-chart-desc">ヨロン完走済（超回復中）➔ 12/06 NAHA当日朝 TSB {{ '+' if n_tsb >= 0 else '' }}{{ n_tsb }} に着地予測</p>
+                {% else %}
+                <p class="text-[11px] text-slate-400 mt-0.5" id="load-chart-desc">今後の予定メニュー消化時：11/29ヨロン当日朝 TSB {{ '+' if y_tsb >= 0 else '' }}{{ y_tsb }} ➔ 12/06 NAHA当日朝 TSB {{ '+' if n_tsb >= 0 else '' }}{{ n_tsb }} に着地</p>
+                {% endif %}
               </div>
               <div class="flex items-center bg-slate-900 border border-slate-800 p-0.5 rounded-xl text-xs font-mono shrink-0">
                 <button type="button" id="btn-load-peaking" onclick="toggleTrainingLoadMode('peaking')" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-white font-bold transition-all shadow-sm">
@@ -995,8 +1027,8 @@
                       </div>
                       <div class="grid grid-cols-2 gap-2 pt-1 font-mono text-[10px]">
                         <div class="bg-amber-950/25 border border-amber-500/30 rounded-xl p-2">
-                          <span class="text-amber-300 font-sans font-bold block">🏁 11/29 ヨロン出走時</span>
-                          <span class="text-white font-bold">推定 {{ gear.yoron_proj_km }} km <span class="text-amber-300">({{ gear.yoron_proj_pct }}%)</span></span>
+                          <span class="text-amber-300 font-sans font-bold block">{% if three_pillars.half_marathon.is_completed %}👑 11/29 ヨロン完走済{% else %}🏁 11/29 ヨロン出走時{% endif %}</span>
+                          <span class="text-white font-bold">{% if three_pillars.half_marathon.is_completed %}実走完了 {{ gear.total_distance_km }} km{% else %}推定 {{ gear.yoron_proj_km }} km{% endif %} <span class="text-amber-300">({% if three_pillars.half_marathon.is_completed %}{{ gear.lifespan_pct }}{% else %}{{ gear.yoron_proj_pct }}{% endif %}%)</span></span>
                           <span class="text-[9px] text-slate-400 font-sans block">反発・衝撃吸収の最高潮スイートスポット</span>
                         </div>
                         <div class="bg-sky-950/25 border border-sky-500/30 rounded-xl p-2">

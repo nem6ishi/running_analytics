@@ -14,6 +14,7 @@ from config import (
     HALF_TARGET_TIME_SEC,
     HALF_TARGET_PACE_SEC,
     HALF_TARGET_LABEL,
+    HALF_OFFICIAL_TIME_STR,
     FULL_RACE_NAME,
     FULL_RACE_DATE,
     FULL_DISTANCE_KM,
@@ -1075,15 +1076,25 @@ def compute_three_pillars(
     else:
         long_run_summary = f"最長 {max_dist_km}km"
 
+    # ハーフ実績検出 (11/29 ヨロンマラソン完走判定)
+    half_act = next((a for a in insights if a.get("date") == HALF_RACE_DATE), None)
+    half_is_completed = half_act is not None
+
     # ハーフ進捗率 (2時間20分=8400秒を0%、1時間58分=7080秒を100%としてスケーリング)
     est_half_sec = float(half_pred.get("time_sec", 7000))
     half_gap_sec = est_half_sec - HALF_TARGET_TIME_SEC
-    if half_gap_sec <= 0:
+    if half_is_completed:
+        half_status = "👑 サブ2完全達成！"
+        half_badge = "bg-amber-500/20 text-amber-300 border-amber-500/40"
+        half_strategy_note = "強風＆+193m激坂コースで後半ネガティブスプリット（Lap21 5:02 ➔ ラスト4:39/km）・後半EF上昇(-0.70%)で完勝！"
+    elif half_gap_sec <= 0:
         half_status = f"サブ2圏内 ({seconds_to_time_str(abs(int(half_gap_sec)))} 余裕)"
         half_badge = "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
+        half_strategy_note = "0-3km アップ(5:50) → 4-18km 巡航(5:38/HR165-172) → 19-21km 粘り(5:35)"
     else:
         half_status = f"サブ2まであと {seconds_to_time_str(int(half_gap_sec))}"
         half_badge = "bg-amber-500/20 text-amber-300 border-amber-500/40"
+        half_strategy_note = "0-3km アップ(5:50) → 4-18km 巡航(5:38/HR165-172) → 19-21km 粘り(5:35)"
     half_reach_pct = min(100.0, max(15.0, round((max_dist_km / HALF_DISTANCE_KM) * 100.0, 1)))
 
     # フル進捗率 (距離到達率 + VDOT持久力)
@@ -1102,6 +1113,13 @@ def compute_three_pillars(
         "half_marathon": {
             "race_name": HALF_RACE_NAME,
             "race_date": "2026.11.29 (日)",
+            "is_completed": half_is_completed,
+            "official_time_str": HALF_OFFICIAL_TIME_STR if half_is_completed else None,
+            "actual_dist_km": half_act["distance_km"] if half_is_completed else None,
+            "actual_pace_str": half_act["pace_str"] if half_is_completed else None,
+            "actual_avg_hr": half_act["avg_hr"] if half_is_completed else None,
+            "actual_max_hr": half_act["max_hr"] if half_is_completed else None,
+            "actual_ascent_m": half_act.get("ascent", 193) if half_is_completed else None,
             "days_left": days_to_half,
             "available_days": available_days_to_half,
             "est_sessions_left": est_sessions_to_half,
@@ -1115,7 +1133,7 @@ def compute_three_pillars(
             "dist_reach_pct": half_reach_pct,
             "status_label": half_status,
             "status_badge": half_badge,
-            "strategy_note": "0-3km アップ(5:50) → 4-18km 巡航(5:38/HR165-172) → 19-21km 粘り(5:35)",
+            "strategy_note": half_strategy_note,
         },
         "full_marathon": {
             "race_name": FULL_RACE_NAME,
@@ -1131,7 +1149,7 @@ def compute_three_pillars(
             "dist_reach_pct": full_dist_pct,
             "status_label": full_status,
             "status_badge": full_badge,
-            "strategy_note": "0-3km アップ(6:45) → 4-35km 巡航(6:18-6:23/HR150-156) → 終盤粘り",
+            "strategy_note": "最高27℃暑熱戦！0-3km 6:40-6:45 → 4-35km 心拍150-156bpm厳守(6:18-6:23)＋全エイド給水＆かけ水徹底",
         },
         "ten_k": {
             "race_name": "10km スピードコア (Sub-50)",

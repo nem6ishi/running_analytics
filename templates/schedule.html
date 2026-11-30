@@ -54,10 +54,17 @@
     <div class="glass-card rounded-2xl px-4 py-3 border border-slate-800 bg-slate-900/70 flex flex-wrap items-center justify-between gap-3 text-xs">
       <div class="flex flex-wrap items-center gap-2 sm:gap-4">
         <div class="flex items-center gap-1.5">
+          {% if three_pillars.half_marathon.is_completed %}
+          <span class="px-2 py-0.5 rounded-full font-mono font-black bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[11px]">
+            👑 11/29 ヨロンHalf 達成 ({{ three_pillars.half_marathon.official_time_str }})
+          </span>
+          <span class="font-bold text-white">サブ2突破！</span>
+          {% else %}
           <span class="px-2 py-0.5 rounded-full font-mono font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[11px]">
             11/29 ヨロンHalf あと{{ three_pillars.half_marathon.days_left }}日
           </span>
           <span class="font-bold text-white">サブ2 (1:59:59)</span>
+          {% endif %}
           <span class="text-slate-400 font-mono text-[11px] hidden sm:inline">(平均 5:41/km • HR 165-172)</span>
         </div>
         <span class="text-slate-700 hidden md:inline">|</span>
@@ -260,17 +267,17 @@
           <h2 class="text-lg sm:text-xl font-black text-white mt-1">⏱️ 本番レース 5km毎スプリット通過タイム ＆ 給水・補給早見表</h2>
         </div>
         <div class="flex items-center gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-800 text-xs font-bold self-start sm:self-auto">
-          <button type="button" id="split-tab-yoron" onclick="switchRaceSplitTab('yoron')" class="px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 transition">
-            🏁 11/29 ヨロンハーフ
-          </button>
-          <button type="button" id="split-tab-naha" onclick="switchRaceSplitTab('naha')" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition">
+          <button type="button" id="split-tab-naha" onclick="switchRaceSplitTab('naha')" class="px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40 transition">
             👑 12/06 NAHAフル
+          </button>
+          <button type="button" id="split-tab-yoron" onclick="switchRaceSplitTab('yoron')" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition">
+            {% if three_pillars.half_marathon.is_completed %}✅ 11/29 ヨロン ({{ three_pillars.half_marathon.official_time_str }}){% else %}🏁 11/29 ヨロンハーフ{% endif %}
           </button>
         </div>
       </div>
 
       <!-- ヨロンハーフ スプリット表 -->
-      <div id="split-panel-yoron" class="space-y-3">
+      <div id="split-panel-yoron" class="space-y-3 hidden">
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs bg-amber-950/20 border border-amber-500/20 rounded-xl px-3.5 py-2">
           <div class="flex items-center gap-2">
             <span class="font-bold text-amber-300">🏁 ヨロンマラソン（ハーフ 21.0975km）</span>
@@ -341,11 +348,11 @@
       </div>
 
       <!-- NAHAフル スプリット表 -->
-      <div id="split-panel-naha" class="space-y-3 hidden">
+      <div id="split-panel-naha" class="space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs bg-sky-950/20 border border-sky-500/20 rounded-xl px-3.5 py-2">
           <div class="flex items-center gap-2">
             <span class="font-bold text-sky-300">👑 NAHAマラソン（フル 42.195km）</span>
-            <span class="text-[11px] text-slate-400">| 09:00号砲・※フルはスタート前の流し不要（グリコーゲン完全温存）</span>
+            <span class="text-[11px] text-amber-300 font-bold">| ⚠️ 最高27℃暑熱戦予報：毎エイド給水・かけ水＆心拍156bpm上限厳守</span>
           </div>
           <div class="flex flex-wrap items-center gap-3 text-[11px] font-mono">
             <span class="text-emerald-300">🎯 固定目標（サブ4.5達成）: <strong>4:29:59</strong> (全体平均 6:23/km • 巡航 6:18〜6:23/km)</span>
