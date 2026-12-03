@@ -116,11 +116,19 @@
             <p class="text-xs text-slate-400">📍 {{ race.location }}　／　🌤️ {{ race.weather }}</p>
           </div>
 
-          <!-- 公式タイム表示 -->
-          <div class="shrink-0 bg-slate-950/80 border {% if race.status == 'completed' %}border-amber-500/40{% else %}border-slate-800{% endif %} rounded-2xl px-4 py-3 text-right min-w-[170px]">
-            <span class="text-[10px] font-bold {% if race.status == 'completed' %}text-amber-300{% else %}text-slate-500{% endif %} block">公式記録</span>
-            <div class="text-2xl sm:text-3xl font-black font-mono {% if race.status == 'completed' %}text-amber-300{% else %}text-slate-500{% endif %} mt-0.5">{{ race.official_time_str }}</div>
-            <span class="text-[10px] text-slate-400 font-mono block mt-0.5">目標：{{ race.target_time_str }}</span>
+          <!-- 公式タイム表示 ＆ 詳細分析ジャンプ -->
+          <div class="shrink-0 flex flex-col items-stretch sm:items-end gap-2">
+            <div class="bg-slate-950/80 border {% if race.status == 'completed' %}border-amber-500/40{% else %}border-slate-800{% endif %} rounded-2xl px-4 py-3 text-right min-w-[170px]">
+              <span class="text-[10px] font-bold {% if race.status == 'completed' %}text-amber-300{% else %}text-slate-500{% endif %} block">公式記録</span>
+              <div class="text-2xl sm:text-3xl font-black font-mono {% if race.status == 'completed' %}text-amber-300{% else %}text-slate-500{% endif %} mt-0.5">{{ race.official_time_str }}</div>
+              <span class="text-[10px] text-slate-400 font-mono block mt-0.5">目標：{{ race.target_time_str }}</span>
+            </div>
+            {% if race.activity_id %}
+            <a href="index.html?act={{ race.activity_id }}" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 transition flex items-center justify-center space-x-1.5 shadow-sm">
+              <span>📊</span>
+              <span>詳細ラップ・心拍グラフを見る →</span>
+            </a>
+            {% endif %}
           </div>
         </div>
 
@@ -213,7 +221,21 @@
     ランニング分析ダッシュボード — 参加マラソン大会アーカイブ
   </footer>
 
+  <!-- トップへ戻るフローティングボタン -->
+  <button type="button" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="ページ上部へ戻る"
+    class="fixed bottom-5 right-5 z-40 w-10 h-10 rounded-full bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-700 hover:border-emerald-500/60 shadow-xl backdrop-blur flex items-center justify-center text-sm font-black transition">
+    ↑
+  </button>
+
   <script>
+    // 共通カラーテーマの復元
+    try {
+      const savedTheme = localStorage.getItem('running_analytics_theme') || 'volt';
+      if (savedTheme !== 'volt') {
+        document.documentElement.setAttribute('data-theme', savedTheme);
+      }
+    } catch (e) {}
+
     function filterRaces(cat) {
       document.querySelectorAll('.race-filter-btn').forEach((btn) => {
         btn.className = 'race-filter-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition';

@@ -33,6 +33,7 @@ FULL_TARGET_TIME_SEC: int = 16199    # 4時間29分59秒 (サブ4.5固定目標)
 FULL_OPTIMAL_TIME_SEC: int = 16199   # 4時間29分59秒
 FULL_TARGET_PACE_SEC: float = 383.9  # 6:23/km (4:29:59平均6:23/km・巡航6:18〜6:23/km)
 FULL_TARGET_LABEL: str = "サブ4.5 (4:29:59)"
+FULL_RACE_STATUS: str = "dns"        # 2026/12/06 NAHAマラソン: 鎖骨骨折により欠場(DNS)・治療専念
 
 # ランナー固有ルーティン: 最初の3kmはウォームアップ区間
 WARMUP_DISTANCE_KM: float = 3.0

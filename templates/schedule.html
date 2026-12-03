@@ -73,11 +73,18 @@
         </div>
         <span class="text-slate-700 hidden md:inline">|</span>
         <div class="flex items-center gap-1.5">
+          {% if three_pillars.full_marathon.is_dns %}
+          <span class="px-2 py-0.5 rounded-full font-mono font-black bg-slate-800 text-slate-300 border border-slate-700 text-[11px]">
+            🩹 12/06 NAHAフル 欠場（治療専念）
+          </span>
+          <span class="font-bold text-slate-300">2027年リベンジへ</span>
+          {% else %}
           <span class="px-2 py-0.5 rounded-full font-mono font-black bg-sky-500/20 text-sky-300 border border-sky-500/30 text-[11px]">
             12/06 NAHAフル あと{{ three_pillars.full_marathon.days_left }}日
           </span>
           <span class="font-bold text-white">サブ4.5 (4:29:59)</span>
           <span class="text-slate-400 font-mono text-[11px] hidden sm:inline">(平均 6:23/km • HR 150-156)</span>
+          {% endif %}
         </div>
         <span class="text-slate-700 hidden lg:inline">|</span>
         <div class="flex items-center gap-1.5">
@@ -179,7 +186,7 @@
         <table class="w-full text-left border-collapse text-xs">
           <thead>
             <tr class="border-b border-slate-800 text-[11px] font-mono text-slate-400 uppercase tracking-wider bg-slate-950/40">
-              <th class="py-3 px-3">日付・曜日</th>
+              <th class="py-3 px-3 sticky left-0 z-10 bg-slate-950/95">日付・曜日</th>
               <th class="py-3 px-2">状態</th>
               <th class="py-3 px-2">種別</th>
               <th class="py-3 px-3">メニュー・内容</th>
@@ -197,7 +204,7 @@
                 data-hasrun="{{ 'true' if s.has_run else 'false' }}">
               
               <!-- 日付・曜日 -->
-              <td class="py-3 px-3 font-mono shrink-0">
+              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
                 <div class="flex items-center space-x-1.5">
                   <span class="font-bold {% if s.status == 'today' %}text-indigo-300 font-black text-sm{% elif s.is_weekend %}text-amber-300 font-semibold{% else %}text-white{% endif %}">
                     {{ s.date_display }}
@@ -908,6 +915,21 @@
       const rep = document.getElementById('repertoire-guide');
       if (rep) rep.open = true;
     }
+  </script>
+  <!-- トップへ戻るフローティングボタン -->
+  <button type="button" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="ページ上部へ戻る"
+    class="fixed bottom-5 right-5 z-40 w-10 h-10 rounded-full bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-700 hover:border-emerald-500/60 shadow-xl backdrop-blur flex items-center justify-center text-sm font-black transition">
+    ↑
+  </button>
+
+  <script>
+    // 共通カラーテーマの復元
+    try {
+      const savedTheme = localStorage.getItem('running_analytics_theme') || 'volt';
+      if (savedTheme !== 'volt') {
+        document.documentElement.setAttribute('data-theme', savedTheme);
+      }
+    } catch (e) {}
   </script>
 </body>
 </html>

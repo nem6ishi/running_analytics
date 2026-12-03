@@ -121,10 +121,7 @@ def compute_training_load(
     # =========================================================================
     # 🎯 大規模改善8: レース当日（11/29ヨロン ＆ 12/06 NAHA）までの未来ピーキング予測シミュレーション
     # =========================================================================
-    future_workout_plan = {
-        "2026-12-04": (18 * 60, 138, "✨ 2〜3km 超イージー＋流し1本(任意)"),
-        "2026-12-06": (269 * 60, 154, "👑 NAHAマラソン本番 (フル 4:29:59)"),
-    }
+    future_workout_plan = {}
 
     sim_end_dt = datetime(2026, 12, 8).date()
     window_start_dt = max(start_dt, end_dt - timedelta(days=25))
@@ -246,6 +243,7 @@ def compute_training_load(
         "yoron": yoron_readiness,
         "naha": naha_readiness,
         "yoron_completed": end_dt >= datetime(2026, 11, 29).date(),
+        "naha_dns": True,
         "milestones": milestones,
     }
 
@@ -267,7 +265,7 @@ def compute_training_load(
         status_label = "高負荷・回復優先期"
         status_color = "text-amber-400"
         status_badge = "bg-amber-500/20 text-amber-300 border-amber-500/40"
-        status_desc = f"直近のレース・高負荷トレーニングによる疲労が残っています。今週の完全休養優先リカバリーで、12/06 NAHA当日朝には TSB {naha_tsb_str} へ回復する見込みです。"
+        status_desc = f"ヨロン全力激走後の疲労抜き＆治療休養期です。完全休養で体力を整え、12/06時点には TSB {naha_tsb_str} へ回復する見込みです。"
     else:
         status_label = "オーバートレーニング注意"
         status_color = "text-rose-400"

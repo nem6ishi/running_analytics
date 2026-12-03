@@ -21,6 +21,7 @@ from config import (
     FULL_TARGET_TIME_SEC,
     FULL_TARGET_PACE_SEC,
     FULL_TARGET_LABEL,
+    FULL_RACE_STATUS,
     WARMUP_DISTANCE_KM,
 )
 from .parser import seconds_to_pace_str, seconds_to_time_str
@@ -1098,14 +1099,21 @@ def compute_three_pillars(
     half_reach_pct = min(100.0, max(15.0, round((max_dist_km / HALF_DISTANCE_KM) * 100.0, 1)))
 
     # フル進捗率 (距離到達率 + VDOT持久力)
+    full_is_dns = (FULL_RACE_STATUS == "dns")
     est_full_sec = float(full_pred.get("time_sec", 15000))
     full_gap_sec = est_full_sec - FULL_TARGET_TIME_SEC
-    if full_gap_sec <= 0:
+    if full_is_dns:
+        full_status = "🩹 欠場（治療専念）"
+        full_badge = "bg-slate-800 text-slate-300 border-slate-700"
+        full_strategy_note = "鎖骨骨折（保存療法）の完全治癒を最優先。12/9受診 ➔ 1月中旬〜月末ジョグ復帰 ➔ 2027年大会でリベンジ！"
+    elif full_gap_sec <= 0:
         full_status = f"VDOT理論値クリア (脚作り {round((max_dist_km / 30.0) * 100)}%)"
         full_badge = "bg-sky-500/20 text-sky-300 border-sky-500/40"
+        full_strategy_note = "最高27℃暑熱戦！0-3km 6:40-6:45 → 4-35km 心拍150-156bpm厳守(6:18-6:23)＋全エイド給水＆かけ水徹底"
     else:
         full_status = f"あと {seconds_to_time_str(int(full_gap_sec))} 短縮"
         full_badge = "bg-amber-500/20 text-amber-300 border-amber-500/40"
+        full_strategy_note = "最高27℃暑熱戦！0-3km 6:40-6:45 → 4-35km 心拍150-156bpm厳守(6:18-6:23)＋全エイド給水＆かけ水徹底"
     full_dist_pct = min(100.0, round((max_dist_km / FULL_DISTANCE_KM) * 100.0, 1))
 
     return {
@@ -1138,6 +1146,7 @@ def compute_three_pillars(
         "full_marathon": {
             "race_name": FULL_RACE_NAME,
             "race_date": "2026.12.06 (日)",
+            "is_dns": full_is_dns,
             "days_left": days_to_full,
             "target_label": FULL_TARGET_LABEL,
             "target_time_str": "4:29:59",
@@ -1149,7 +1158,7 @@ def compute_three_pillars(
             "dist_reach_pct": full_dist_pct,
             "status_label": full_status,
             "status_badge": full_badge,
-            "strategy_note": "最高27℃暑熱戦！0-3km 6:40-6:45 → 4-35km 心拍150-156bpm厳守(6:18-6:23)＋全エイド給水＆かけ水徹底",
+            "strategy_note": full_strategy_note,
         },
         "ten_k": {
             "race_name": "10km サブ50目標",

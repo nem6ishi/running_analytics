@@ -33,8 +33,17 @@
       <!-- ====================================================================== -->
       <div id="cockpit-panel-overview" class="space-y-6">
 
+        <!-- 🧭 セクション内クイックジャンプバー -->
+        <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+          <span class="text-slate-500 mr-1">移動:</span>
+          <a href="#sec-goals" class="px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">🎯 3大目標</a>
+          <a href="#sec-latest" class="px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">🔥 直近ラン＆今週予定</a>
+          <a href="#sec-heatmap" class="px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">📅 年間カレンダー</a>
+          <a href="races.html" class="px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 transition">🏆 大会記録</a>
+        </div>
+
         <!-- 🎯 SECTION 1: 3大種目目標コマンドセンター -->
-        <section class="space-y-3">
+        <section id="sec-goals" class="space-y-3 scroll-mt-32">
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
 
             <!-- 1. 11/29 ヨロンマラソン (ハーフ・サブ2) -->
@@ -132,10 +141,17 @@
                     <h3 class="text-base font-black text-white tracking-tight mt-0.5">{{ three_pillars.full_marathon.race_name }}</h3>
                   </div>
                   <div class="text-right shrink-0">
+                    {% if three_pillars.full_marathon.is_dns %}
+                    <div class="px-2.5 py-1 rounded-xl bg-slate-800/90 border border-slate-700 text-slate-300 font-mono">
+                      <span class="text-[10px] block leading-none">🩹 見送り</span>
+                      <span class="text-sm font-black leading-tight">治療専念</span>
+                    </div>
+                    {% else %}
                     <div class="px-2.5 py-1 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-300 font-mono">
                       <span class="text-[10px] block leading-none">本番まであと</span>
                       <span class="text-lg font-black leading-tight">{{ three_pillars.full_marathon.days_left }}<span class="text-xs font-normal ml-0.5">日</span></span>
                     </div>
+                    {% endif %}
                   </div>
                 </div>
 
@@ -182,7 +198,7 @@
                   <div>
                     <div class="flex items-center space-x-1.5">
                       <span class="text-base">⚡</span>
-                      <span class="text-[11px] font-bold uppercase tracking-wider text-rose-400">SPEED BENCHMARK</span>
+                      <span class="text-[11px] font-bold tracking-wider text-rose-400">主目標・スピード基準</span>
                     </div>
                     <h3 class="text-base font-black text-white tracking-tight mt-0.5">10km 50分切り (サブ50)</h3>
                   </div>
@@ -238,7 +254,7 @@
         </section>
 
         <!-- 🔥 SECTION 2: 直近ラン「3kmアップ vs 3km以降(本練習)」ハイライト ＆ 今週のスケジュール -->
-        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <section id="sec-latest" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch scroll-mt-32">
 
           <!-- 左カラム (7列): 最新ラン・ダイジェスト (最初の3kmアップ vs 3km以降の本練習区間) -->
           {% if latest_insight %}
@@ -250,7 +266,7 @@
                   <span class="w-9 h-9 rounded-2xl bg-indigo-500/20 border border-indigo-500/30 text-indigo-300 flex items-center justify-center text-base font-bold">🔥</span>
                   <div>
                     <div class="flex items-center space-x-2">
-                      <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-300">LATEST RUN DIGEST</span>
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-300">直近ラン要約</span>
                       <span class="text-xs font-mono font-bold text-white">{{ latest_insight.date }} {{ latest_insight.time_of_day }}</span>
                     </div>
                     <h3 class="text-sm sm:text-base font-black text-white tracking-tight mt-0.5">
@@ -647,7 +663,7 @@
       <!-- ====================================================================== -->
       <!-- 📅 SECTION 4: 年間走行カレンダーヒートマップ (継続性トラッカー) -->
       <!-- ====================================================================== -->
-      <section class="glass-card rounded-3xl p-5 sm:p-6 space-y-3.5 shadow-xl">
+      <section id="sec-heatmap" class="glass-card rounded-3xl p-5 sm:p-6 space-y-3.5 shadow-xl scroll-mt-32">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
           <div class="flex items-center space-x-2">
             <span class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-sm font-bold border border-emerald-500/30">📅</span>
@@ -735,7 +751,9 @@
                 </div>
                 {% set y_tsb = training_load.peaking_forecast.yoron.morning_tsb %}
                 {% set n_tsb = training_load.peaking_forecast.naha.morning_tsb %}
-                {% if training_load.peaking_forecast.yoron_completed %}
+                {% if training_load.peaking_forecast.naha_dns %}
+                <p class="text-[11px] text-slate-400 mt-0.5" id="load-chart-desc">ヨロン完走済・鎖骨治療休養中 ➔ 12/06時点 TSB {{ '+' if n_tsb >= 0 else '' }}{{ n_tsb }} へ回復予測</p>
+                {% elif training_load.peaking_forecast.yoron_completed %}
                 <p class="text-[11px] text-slate-400 mt-0.5" id="load-chart-desc">ヨロン完走済（超回復中）➔ 12/06 NAHA当日朝 TSB {{ '+' if n_tsb >= 0 else '' }}{{ n_tsb }} に着地予測</p>
                 {% else %}
                 <p class="text-[11px] text-slate-400 mt-0.5" id="load-chart-desc">今後の予定メニュー消化時：11/29ヨロン当日朝 TSB {{ '+' if y_tsb >= 0 else '' }}{{ y_tsb }} ➔ 12/06 NAHA当日朝 TSB {{ '+' if n_tsb >= 0 else '' }}{{ n_tsb }} に着地</p>
