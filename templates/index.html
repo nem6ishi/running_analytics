@@ -16,6 +16,12 @@
   <!-- Compiled Tailwind CSS & Custom Design System -->
   <style>
 {{ app_css | safe }}
+    .dark-gsi-tiles {
+      filter: invert(92%) hue-rotate(180deg) brightness(92%) contrast(95%) saturate(85%);
+    }
+    .leaflet-container {
+      background: #0b1220;
+    }
   </style>
 </head>
 <body class="bg-[#080c14] text-slate-100 min-h-screen antialiased selection:bg-lime-400 selection:text-slate-950 relative overflow-x-hidden">

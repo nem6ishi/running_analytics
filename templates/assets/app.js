@@ -3404,10 +3404,29 @@ const {
           zoomControl: true,
           scrollWheelZoom: false,
         });
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-          attribution: '&copy; OpenStreetMap &copy; CARTO',
+        const darkGsiLayer = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', {
+          attribution: '&copy; <a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">国土地理院</a>',
           maxZoom: 18,
-        }).addTo(map);
+          className: 'dark-gsi-tiles',
+        });
+        const satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+          attribution: '&copy; Esri World Imagery',
+          maxZoom: 18,
+        });
+        const stdGsiLayer = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png', {
+          attribution: '&copy; <a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">国土地理院</a>',
+          maxZoom: 18,
+        });
+        darkGsiLayer.addTo(map);
+        L.control.layers(
+          {
+            '🌑 ダーク地図 (地理院)': darkGsiLayer,
+            '🛰️ 航空写真 (Esri)': satelliteLayer,
+            '🗺️ 標準地図 (地理院)': stdGsiLayer,
+          },
+          null,
+          { position: 'topright', collapsed: true }
+        ).addTo(map);
 
         const routeLayer = L.layerGroup().addTo(map);
 
