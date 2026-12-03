@@ -67,7 +67,6 @@ RACE_RECORDS: List[Dict[str, Any]] = [
             {"label": "20〜21.37 km", "time": "06:46", "pace": "4:56/km", "hr": 186, "note": "Lap21 5:02/km ➔ ラスト4:39/kmスパート"},
         ],
         "detailed_report": {
-            "grade": "SS",
             "grade_title": "中級者から上級者への扉を開いた完全出力一定・ネガティブフィニッシュ",
             "radar_scores": {
                 "labels": ["スピード", "持久力", "起伏対応", "フォーム安定", "終盤余力"],
