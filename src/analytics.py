@@ -243,11 +243,14 @@ def compute_vdot_analytics(df: pd.DataFrame) -> Dict[str, Any]:
 
     peak_vdot = max(v for _, v in vdots)
 
-    # 直近走力 (直近5走の加重平均)
-    recent_vdots = [v for _, v in vdots[-5:]]
-    weights = list(range(1, len(recent_vdots) + 1))
-    current_vdot = sum(v * w for v, w in zip(recent_vdots, weights)) / sum(weights)
-    current_vdot = round(current_vdot, 1)
+    # 直近走力: 本来のダニエルズ式定義に従い、直近60日以内（該当がなければ直近5走）の最高VDOTを採用
+    # （練習ペース走やアップ込みランとの平均で本番走力が不当に引き下げられるのを防止）
+    latest_dt = max(dt for dt, _ in vdots)
+    cutoff_dt = latest_dt - timedelta(days=60)
+    recent_window = [v for dt, v in vdots if dt >= cutoff_dt]
+    if not recent_window:
+        recent_window = [v for _, v in vdots[-5:]]
+    current_vdot = round(max(recent_window), 1)
 
     paces = get_training_paces(current_vdot)
     race_preds = predict_race_times_vdot(current_vdot)

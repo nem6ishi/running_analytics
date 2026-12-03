@@ -3050,19 +3050,23 @@ const {
     }
 
     // ==========================================
-    // 🔀 3-View 切り替えナビゲーションロジック
+    // 🔀 5-View 切り替えナビゲーションロジック
     // ==========================================
     function switchView(viewName) {
       const views = {
         cockpit: document.getElementById('view-cockpit'),
         activity: document.getElementById('view-activity'),
-        trends: document.getElementById('view-trends')
+        trends: document.getElementById('view-trends'),
+        schedule: document.getElementById('view-schedule'),
+        races: document.getElementById('view-races')
       };
 
       const tabs = {
         cockpit: document.getElementById('tab-cockpit'),
         activity: document.getElementById('tab-activity'),
         trends: document.getElementById('tab-trends'),
+        schedule: document.getElementById('tab-schedule'),
+        races: document.getElementById('tab-races'),
         all: document.getElementById('tab-all')
       };
 
@@ -3147,8 +3151,90 @@ const {
       }
     }
 
+    // 練習予定・大会記録タブ用フィルタ＆切替ロジック
+    function filterSchedule(mode) {
+      document.querySelectorAll('.sched-filter-btn').forEach(btn => {
+        btn.classList.remove('active', 'bg-amber-500/20', 'text-amber-300', 'border', 'border-amber-500/40');
+        btn.classList.add('text-slate-400');
+      });
+      const activeBtn = document.getElementById('btn-' + mode);
+      if (activeBtn) {
+        activeBtn.classList.add('active', 'bg-amber-500/20', 'text-amber-300', 'border', 'border-amber-500/40');
+        activeBtn.classList.remove('text-slate-400');
+      }
+      const pastBanner = document.getElementById('past-days-banner');
+      if (pastBanner) {
+        pastBanner.style.display = (mode === 'upcoming') ? '' : 'none';
+      }
+      document.querySelectorAll('.sched-row').forEach(row => {
+        const cat = row.getAttribute('data-category');
+        const status = row.getAttribute('data-status');
+        const hasRun = row.getAttribute('data-hasrun') === 'true';
+        let show = true;
+        if (mode === 'run') {
+          show = ['point', 'long', 'easy', 'race'].includes(cat) || hasRun;
+        } else if (mode === 'point') {
+          show = ['point', 'long', 'race'].includes(cat);
+        } else if (mode === 'rest') {
+          show = ['rest', 'kanto', 'swim'].includes(cat);
+        } else if (mode === 'upcoming') {
+          show = status === 'upcoming' || status === 'today';
+        }
+        row.style.display = show ? '' : 'none';
+      });
+    }
+
+    function scrollToToday() {
+      const todayRow = document.getElementById('today-sched-row');
+      if (todayRow) {
+        if (todayRow.style.display === 'none') {
+          filterSchedule('all');
+        }
+        todayRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        todayRow.classList.add('ring-2', 'ring-indigo-400');
+        setTimeout(() => todayRow.classList.remove('ring-2', 'ring-indigo-400'), 2000);
+      }
+    }
+
+    function switchRaceSplitTab(race) {
+      const yoronBtn = document.getElementById('split-tab-yoron');
+      const nahaBtn = document.getElementById('split-tab-naha');
+      const yoronPanel = document.getElementById('split-panel-yoron');
+      const nahaPanel = document.getElementById('split-panel-naha');
+      if (!yoronBtn || !nahaBtn || !yoronPanel || !nahaPanel) return;
+      if (race === 'naha') {
+        nahaPanel.classList.remove('hidden');
+        yoronPanel.classList.add('hidden');
+        nahaBtn.className = 'px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40 transition';
+        yoronBtn.className = 'px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition';
+      } else {
+        yoronPanel.classList.remove('hidden');
+        nahaPanel.classList.add('hidden');
+        yoronBtn.className = 'px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 transition';
+        nahaBtn.className = 'px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition';
+      }
+    }
+
+    function filterRaces(cat) {
+      document.querySelectorAll('.race-filter-btn').forEach((btn) => {
+        btn.className = 'race-filter-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-slate-200 transition';
+      });
+      const active = document.getElementById('race-filter-' + cat);
+      if (active) {
+        active.className = 'race-filter-btn px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition';
+      }
+      document.querySelectorAll('.race-card').forEach((card) => {
+        if (cat === 'all' || card.dataset.category === cat) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+    }
+
     // ページ初期ロード時のハッシュチェック & クエリパラメータチェック (?act=ID)
     window.addEventListener('DOMContentLoaded', () => {
+      filterSchedule('upcoming');
       const urlParams = new URLSearchParams(window.location.search);
       const actParam = urlParams.get('act') || urlParams.get('id');
       const hash = window.location.hash.replace('#', '');
@@ -3160,7 +3246,7 @@ const {
         }
       }
 
-      if (['cockpit', 'activity', 'trends', 'all'].includes(hash)) {
+      if (['cockpit', 'activity', 'trends', 'schedule', 'races', 'all'].includes(hash)) {
         switchView(hash);
       } else if (actParam) {
         switchView('activity');

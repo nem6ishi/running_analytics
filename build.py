@@ -55,6 +55,8 @@ def build():
 
     print("Analyzing data & generating insights...")
     analytics_data = prepare_full_analytics(df, fit_dict, data_dir=data_dir)
+    schedule_data = prepare_full_schedule(df)
+    race_history_data = prepare_race_history(df, analytics_data["insights"])
 
     print("Rendering HTML with Jinja2...")
     env = Environment(loader=FileSystemLoader(templates_dir), autoescape=True)
@@ -110,35 +112,30 @@ def build():
         gear_stats_json=json.dumps(analytics_data["gear_stats"], ensure_ascii=False, default=json_default),
         aei_stats=analytics_data["aei_stats"],
         aei_stats_json=json.dumps(analytics_data["aei_stats"], ensure_ascii=False, default=json_default),
+        schedule=schedule_data,
+        race_history=race_history_data,
     )
 
     output_html_path = docs_dir / "index.html"
     output_html_path.write_text(rendered_html, encoding="utf-8")
     print(f"Successfully generated: {output_html_path}")
 
-    # 📅 全42日間トレーニング計画ページ (schedule.html) の生成
-    schedule_data = prepare_full_schedule(df)
-    schedule_template = env.get_template("schedule.html")
-    rendered_schedule = schedule_template.render(
-        app_css=app_css,
-        schedule=schedule_data,
-        three_pillars=analytics_data["three_pillars"],
-        training_roadmap=analytics_data["training_roadmap"],
-    )
-    schedule_output_path = docs_dir / "schedule.html"
-    schedule_output_path.write_text(rendered_schedule, encoding="utf-8")
-    print(f"Successfully generated: {schedule_output_path}")
-
-    # 🏆 過去の参加マラソン大会記録ページ (races.html) の生成
-    race_history_data = prepare_race_history(df, analytics_data["insights"])
-    races_template = env.get_template("races.html")
-    rendered_races = races_template.render(
-        app_css=app_css,
-        race_history=race_history_data,
-    )
-    races_output_path = docs_dir / "races.html"
-    races_output_path.write_text(rendered_races, encoding="utf-8")
-    print(f"Successfully generated: {races_output_path}")
+    # 既存ブックマーク互換のリダイレクトページ (schedule.html / races.html -> index.html#...)
+    for fname, tab_hash, label in [
+        ("schedule.html", "schedule", "練習予定"),
+        ("races.html", "races", "大会記録"),
+    ]:
+        redirect_html = (
+            f'<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8">'
+            f'<meta http-equiv="refresh" content="0;url=index.html#{tab_hash}">'
+            f'<title>{label} | ランニング分析</title></head>'
+            f'<body style="background:#080c14;color:#e2e8f0;font-family:sans-serif;padding:2rem;">'
+            f'<p><a href="index.html#{tab_hash}" style="color:#34d399;">{label}タブへ移動します...</a></p>'
+            f'<script>window.location.replace("index.html#{tab_hash}");</script></body></html>'
+        )
+        out_p = docs_dir / fname
+        out_p.write_text(redirect_html, encoding="utf-8")
+        print(f"Successfully generated redirect: {out_p}")
 
     # GitHub Pages用 .nojekyll ファイル作成
     nojekyll_path = docs_dir / ".nojekyll"

@@ -39,7 +39,7 @@
           <a href="#sec-goals" class="px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">🎯 3大目標</a>
           <a href="#sec-latest" class="px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">🔥 直近ラン＆今週予定</a>
           <a href="#sec-heatmap" class="px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">📅 年間カレンダー</a>
-          <a href="races.html" class="px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 transition">🏆 大会記録</a>
+          <button type="button" onclick="switchView('races')" class="px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 transition">🏆 大会記録</button>
         </div>
 
         <!-- 🎯 SECTION 1: 3大種目目標コマンドセンター -->
@@ -413,10 +413,10 @@
                     <h3 class="text-sm font-black text-white tracking-tight mt-0.5">{{ training_roadmap.current_week.title }}</h3>
                   </div>
                 </div>
-                <a href="schedule.html" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-amber-500/15 hover:bg-amber-500 text-amber-300 hover:text-slate-950 border border-amber-500/30 transition flex items-center space-x-1 shrink-0" title="全42日間の通し予定表を見る">
+                <button type="button" onclick="switchView('schedule')" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-amber-500/15 hover:bg-amber-500 text-amber-300 hover:text-slate-950 border border-amber-500/30 transition flex items-center space-x-1 shrink-0" title="全42日間の通し予定表を見る">
                   <span>全日程の予定表</span>
                   <span>→</span>
-                </a>
+                </button>
               </div>
 
               <p class="text-xs text-slate-300 bg-slate-950/60 px-3 py-2 rounded-xl border border-slate-800/70">
@@ -470,10 +470,10 @@
             </div>
 
             <!-- 全6週間ロードマップ・本番スプリット表への誘導フッター -->
-            <a href="schedule.html" class="block bg-slate-950/70 hover:bg-slate-900 rounded-2xl border border-slate-800/80 hover:border-amber-500/40 px-3.5 py-2.5 text-xs text-slate-300 transition flex items-center justify-between group">
+            <button type="button" onclick="switchView('schedule')" class="w-full text-left bg-slate-950/70 hover:bg-slate-900 rounded-2xl border border-slate-800/80 hover:border-amber-500/40 px-3.5 py-2.5 text-xs text-slate-300 transition flex items-center justify-between group">
               <span>🗺️ 全6週間ロードマップ・本番5km毎スプリット表を見る</span>
-              <span class="text-amber-400 font-mono font-bold group-hover:translate-x-0.5 transition-transform">schedule.html →</span>
-            </a>
+              <span class="text-amber-400 font-bold group-hover:translate-x-0.5 transition-transform">練習予定タブ →</span>
+            </button>
           </div>
 
         </section>

@@ -53,18 +53,18 @@
           <span>📋</span>
           <span>履歴一覧</span>
         </button>
+        <button onclick="switchView('schedule')" id="tab-schedule" class="tab-btn px-3 sm:px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 flex items-center space-x-1.5 whitespace-nowrap">
+          <span>📅</span>
+          <span>練習予定</span>
+        </button>
+        <button onclick="switchView('races')" id="tab-races" class="tab-btn px-3 sm:px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 flex items-center space-x-1.5 whitespace-nowrap">
+          <span>🏆</span>
+          <span>大会記録</span>
+        </button>
         <button onclick="switchView('all')" id="tab-all" class="tab-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-200 transition-all duration-200 hidden md:inline-flex items-center space-x-1 whitespace-nowrap">
           <span>👁️</span>
           <span>全表示</span>
         </button>
-        <a href="schedule.html" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500/15 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 hover:border-amber-500/50 transition-all duration-200 flex items-center space-x-1 shadow-sm whitespace-nowrap" title="全42日間の練習予定表を見る">
-          <span>📅</span>
-          <span>練習予定表</span>
-        </a>
-        <a href="races.html" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 hover:border-emerald-500/50 transition-all duration-200 flex items-center space-x-1 shadow-sm whitespace-nowrap" title="過去の参加マラソン大会記録を見る">
-          <span>🏆</span>
-          <span>大会記録</span>
-        </a>
       </div>
 
       <div class="hidden lg:flex items-center space-x-3 text-xs font-mono text-slate-400">
