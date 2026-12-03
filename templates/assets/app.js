@@ -460,7 +460,7 @@ const {
                 <div class="flex items-center justify-between border-b border-slate-800/80 pb-2.5">
                   <div class="flex items-center space-x-2">
                     <span class="text-base">🤖</span>
-                    <span class="text-xs font-black uppercase tracking-wider" style="color: var(--theme-primary);">AIコーチ 総合総括 (Verdict)</span>
+                    <span class="text-xs font-black uppercase tracking-wider" style="color: var(--theme-primary);">AIコーチ 総合総括</span>
                   </div>
                   ${ev.target_gap_str ? `<span class="text-[11px] font-mono text-slate-300 font-bold">10k差: ${ev.target_gap_str}</span>` : ''}
                 </div>
@@ -1327,7 +1327,7 @@ const {
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-indigo-500/20 pb-3">
             <div class="flex items-center space-x-2">
               <span class="text-xl">⚖️</span>
-              <h3 class="text-base font-black text-white">2走の直接比較 (Run A vs Run B)</h3>
+              <h3 class="text-base font-black text-white">2走の直接比較</h3>
             </div>
             <div class="flex flex-wrap items-center gap-2 text-xs">
               <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold">● Run A: ${actA.date} (${actA.distance_km}km)</span>
@@ -2929,7 +2929,7 @@ const {
               },
               {
                 type: 'line',
-                label: 'TSB (調子・Form)',
+                label: 'TSB (調子)',
                 data: trainingLoad.tsb,
                 borderColor: '#38bdf8',
                 backgroundColor: 'rgba(56, 189, 248, 0.1)',

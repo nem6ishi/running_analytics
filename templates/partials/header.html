@@ -22,16 +22,16 @@
       <div class="flex items-center space-x-3">
         <!-- カラーテーマ切り替えピル -->
         <div class="flex items-center space-x-1.5 bg-slate-900/80 border border-slate-800 px-2.5 py-1.5 rounded-full shadow-inner" title="カラーテーマ切り替え">
-          <span class="text-[10px] text-slate-400 mr-1 hidden sm:inline font-mono">THEME:</span>
-          <button onclick="setTheme('volt')" class="theme-dot active" style="background-color: #a3e635; color: #a3e635;" title="Volt Lime (Nike/Garmin風)"></button>
-          <button onclick="setTheme('cyan')" class="theme-dot" style="background-color: #06b6d4; color: #06b6d4;" title="Cyber Cyan (COROS風)"></button>
-          <button onclick="setTheme('emerald')" class="theme-dot" style="background-color: #10b981; color: #10b981;" title="Pro Emerald (正統派グリーン)"></button>
-          <button onclick="setTheme('orange')" class="theme-dot" style="background-color: #f97316; color: #f97316;" title="Solar Orange (Strava風)"></button>
+          <span class="text-[10px] text-slate-400 mr-1 hidden sm:inline font-mono">テーマ:</span>
+          <button onclick="setTheme('volt')" class="theme-dot active" style="background-color: #a3e635; color: #a3e635;" title="ライム"></button>
+          <button onclick="setTheme('cyan')" class="theme-dot" style="background-color: #06b6d4; color: #06b6d4;" title="シアン"></button>
+          <button onclick="setTheme('emerald')" class="theme-dot" style="background-color: #10b981; color: #10b981;" title="エメラルド"></button>
+          <button onclick="setTheme('orange')" class="theme-dot" style="background-color: #f97316; color: #f97316;" title="オレンジ"></button>
         </div>
 
         <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-mono font-semibold bg-slate-900 border border-slate-800 text-slate-300 shadow-sm">
           <span class="w-1.5 h-1.5 rounded-full mr-2" style="background-color: var(--theme-primary);"></span>
-          {{ overview.total_runs }} RUNS LOGGED
+          全 {{ overview.total_runs }} ラン
         </span>
       </div>
     </div>
@@ -40,26 +40,30 @@
   <!-- Sticky Navigation: 3-View Switcher -->
   <nav class="sticky top-16 z-40 backdrop-blur-xl bg-[#080c14]/90 border-b border-slate-800/80 py-2.5">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-      <div class="flex items-center space-x-1 sm:space-x-2 p-1 bg-slate-900/90 border border-slate-800 rounded-2xl shadow-inner">
-        <button onclick="switchView('cockpit')" id="tab-cockpit" class="tab-btn active px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 flex items-center space-x-1.5">
+      <div class="flex items-center space-x-1 sm:space-x-1.5 p-1 bg-slate-900/90 border border-slate-800 rounded-2xl shadow-inner overflow-x-auto">
+        <button onclick="switchView('cockpit')" id="tab-cockpit" class="tab-btn active px-3 sm:px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 flex items-center space-x-1.5 whitespace-nowrap">
           <span>🏁</span>
-          <span>Cockpit (総合)</span>
+          <span>総合</span>
         </button>
-        <button onclick="switchView('activity')" id="tab-activity" class="tab-btn px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 flex items-center space-x-1.5">
+        <button onclick="switchView('activity')" id="tab-activity" class="tab-btn px-3 sm:px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 flex items-center space-x-1.5 whitespace-nowrap">
           <span>🏃</span>
-          <span>Activity & Coach (個別分析)</span>
+          <span>個別分析</span>
         </button>
-        <button onclick="switchView('trends')" id="tab-trends" class="tab-btn px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 flex items-center space-x-1.5">
+        <button onclick="switchView('trends')" id="tab-trends" class="tab-btn px-3 sm:px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 flex items-center space-x-1.5 whitespace-nowrap">
           <span>📋</span>
-          <span>History (全履歴一覧)</span>
+          <span>履歴一覧</span>
         </button>
-        <button onclick="switchView('all')" id="tab-all" class="tab-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-200 transition-all duration-200 hidden md:inline-flex items-center space-x-1">
+        <button onclick="switchView('all')" id="tab-all" class="tab-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-200 transition-all duration-200 hidden md:inline-flex items-center space-x-1 whitespace-nowrap">
           <span>👁️</span>
           <span>全表示</span>
         </button>
-        <a href="schedule.html" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500/15 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 hover:border-amber-500/50 transition-all duration-200 flex items-center space-x-1 shadow-sm" title="全42日間の練習予定表を見る">
+        <a href="schedule.html" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500/15 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 hover:border-amber-500/50 transition-all duration-200 flex items-center space-x-1 shadow-sm whitespace-nowrap" title="全42日間の練習予定表を見る">
           <span>📅</span>
           <span>練習予定表</span>
+        </a>
+        <a href="races.html" class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 hover:border-emerald-500/50 transition-all duration-200 flex items-center space-x-1 shadow-sm whitespace-nowrap" title="過去の参加マラソン大会記録を見る">
+          <span>🏆</span>
+          <span>大会記録</span>
         </a>
       </div>
 

@@ -704,17 +704,17 @@ def compute_weekly_workload(df: pd.DataFrame) -> Dict[str, Any]:
         status_badge = "bg-sky-500/10 text-sky-300 border-sky-500/20"
         desc = f"前週比 {ratio_pct}%。疲労を抜き、関節・筋肉の超回復を促すリカバリー週です。"
     elif 76 <= ratio_pct <= 112:
-        status = "適正トレーニング負荷 (Optimal)"
+        status = "適正トレーニング負荷"
         status_color = "text-emerald-400"
         status_badge = "bg-emerald-500/10 text-emerald-300 border-emerald-500/20"
         desc = f"前週比 {ratio_pct}%。走力向上と怪我予防の黄金比（前週比±10%以内）を維持できています。"
     elif 113 <= ratio_pct <= 130:
-        status = "増量・強化週 (Challenging)"
+        status = "増量・強化週"
         status_color = "text-amber-400"
         status_badge = "bg-amber-500/10 text-amber-300 border-amber-500/20"
         desc = f"前週比 {ratio_pct}%。走行量を意図的に引き上げています。入念なストレッチと睡眠を確保してください。"
     else:
-        status = "急激な走行量増加注意 (Caution)"
+        status = "急激な走行量増加注意"
         status_color = "text-rose-400"
         status_badge = "bg-rose-500/10 text-rose-300 border-rose-500/20"
         desc = f"前週比 {ratio_pct}%。急激な距離増（130%超）はランナー膝等の障害リスクを高めます。無理せず休息日を挟みましょう。"
@@ -1152,7 +1152,7 @@ def compute_three_pillars(
             "strategy_note": "最高27℃暑熱戦！0-3km 6:40-6:45 → 4-35km 心拍150-156bpm厳守(6:18-6:23)＋全エイド給水＆かけ水徹底",
         },
         "ten_k": {
-            "race_name": "10km スピードコア (Sub-50)",
+            "race_name": "10km サブ50目標",
             "target_label": TARGET_LABEL,
             "target_time_str": "50:00",
             "target_pace_str": "5:00 /km",

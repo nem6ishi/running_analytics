@@ -259,17 +259,17 @@ def compute_training_load(
         status_badge = "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
         status_desc = "疲労が抜け、レース本番やタイムアタックに最適なフレッシュなコンディションです。"
     elif -10.0 <= latest_tsb <= 5.0:
-        status_label = "最適トレーニング領域 (Optimal)"
+        status_label = "最適トレーニング領域"
         status_color = "text-sky-400"
         status_badge = "bg-sky-500/20 text-sky-300 border-sky-500/40"
         status_desc = "適度な負荷と回復の好循環を維持できています。着実な走力向上が期待できる理想的なトレーニング状態です。"
     elif -30.0 <= latest_tsb < -10.0:
-        status_label = "高負荷・回復優先期 (Overreaching)"
+        status_label = "高負荷・回復優先期"
         status_color = "text-amber-400"
         status_badge = "bg-amber-500/20 text-amber-300 border-amber-500/40"
         status_desc = f"直近のレース・高負荷トレーニングによる疲労が残っています。今週の完全休養優先リカバリーで、12/06 NAHA当日朝には TSB {naha_tsb_str} へ回復する見込みです。"
     else:
-        status_label = "オーバートレーニング注意 (Caution)"
+        status_label = "オーバートレーニング注意"
         status_color = "text-rose-400"
         status_badge = "bg-rose-500/20 text-rose-300 border-rose-500/40"
         status_desc = "過剰な疲労が蓄積しており怪我・故障のリスクが高まっています。積極的な休養（レスト）を推奨します。"

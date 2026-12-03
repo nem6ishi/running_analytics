@@ -6,6 +6,7 @@ from src.parser import load_activities
 from src.analytics import prepare_full_analytics
 from src.fit_parser import load_all_fit_series
 from src.schedule_data import prepare_full_schedule
+from src.race_history import prepare_race_history
 
 
 def compile_css(root_dir: Path) -> str:
@@ -127,6 +128,17 @@ def build():
     schedule_output_path = docs_dir / "schedule.html"
     schedule_output_path.write_text(rendered_schedule, encoding="utf-8")
     print(f"Successfully generated: {schedule_output_path}")
+
+    # 🏆 過去の参加マラソン大会記録ページ (races.html) の生成
+    race_history_data = prepare_race_history(df, analytics_data["insights"])
+    races_template = env.get_template("races.html")
+    rendered_races = races_template.render(
+        app_css=app_css,
+        race_history=race_history_data,
+    )
+    races_output_path = docs_dir / "races.html"
+    races_output_path.write_text(rendered_races, encoding="utf-8")
+    print(f"Successfully generated: {races_output_path}")
 
     # GitHub Pages用 .nojekyll ファイル作成
     nojekyll_path = docs_dir / ".nojekyll"
