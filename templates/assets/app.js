@@ -3104,6 +3104,7 @@ const {
       requestAnimationFrame(() => {
         if (viewName === 'races' || viewName === 'all') {
           initRaceRadarCharts();
+          initRaceGpsMaps();
         }
         resizeVisibleCharts(document.querySelector('main'));
       });
@@ -3283,6 +3284,168 @@ const {
             }
           }
         });
+      });
+    }
+
+    const raceGpsRegistry = {};
+
+    function _lerpColorHex(c1, c2, t) {
+      const clamp = Math.max(0, Math.min(1, t));
+      const r1 = parseInt(c1.slice(1, 3), 16), g1 = parseInt(c1.slice(3, 5), 16), b1 = parseInt(c1.slice(5, 7), 16);
+      const r2 = parseInt(c2.slice(1, 3), 16), g2 = parseInt(c2.slice(3, 5), 16), b2 = parseInt(c2.slice(5, 7), 16);
+      const r = Math.round(r1 + (r2 - r1) * clamp);
+      const g = Math.round(g1 + (g2 - g1) * clamp);
+      const b = Math.round(b1 + (b2 - b1) * clamp);
+      return `rgb(${r},${g},${b})`;
+    }
+
+    function _raceSegmentColor(pt, mode) {
+      if (mode === 'hr') {
+        const hr = pt[4] || 175;
+        if (hr <= 175) return _lerpColorHex('#38bdf8', '#fbbf24', (hr - 155) / 20);
+        return _lerpColorHex('#fbbf24', '#f43f5e', (hr - 175) / 15);
+      }
+      if (mode === 'elev') {
+        const el = pt[5] != null ? pt[5] : 20;
+        if (el <= 30) return _lerpColorHex('#38bdf8', '#34d399', el / 30);
+        return _lerpColorHex('#34d399', '#f97316', (el - 30) / 30);
+      }
+      // default: pace
+      const ps = pt[3] || 335;
+      if (ps <= 335) return _lerpColorHex('#34d399', '#fbbf24', (ps - 300) / 35);
+      return _lerpColorHex('#fbbf24', '#f43f5e', (ps - 335) / 45);
+    }
+
+    function _fmtPaceSec(sec) {
+      if (!sec) return '--:--';
+      const m = Math.floor(sec / 60);
+      const s = Math.round(sec % 60);
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function _renderRaceGpsSegments(raceId, mode) {
+      const entry = raceGpsRegistry[raceId];
+      if (!entry) return;
+      const { map, data, routeLayer } = entry;
+      routeLayer.clearLayers();
+      const pts = data.points || [];
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p1 = pts[i];
+        const p2 = pts[i + 1];
+        const color = _raceSegmentColor(p2, mode);
+        const seg = L.polyline([[p1[0], p1[1]], [p2[0], p2[1]]], {
+          color,
+          weight: 5,
+          opacity: 0.92,
+          lineCap: 'round',
+        });
+        seg.bindTooltip(
+          `<div style="font-family:monospace;font-size:11px;">
+            <b>${p2[2]} km地点</b><br>
+            ペース: ${_fmtPaceSec(p2[3])}/km<br>
+            心拍: ${p2[4] || '--'} bpm / 標高: ${p2[5] != null ? p2[5] + 'm' : '--'}
+          </div>`,
+          { sticky: true, direction: 'top', opacity: 0.92 }
+        );
+        seg.addTo(routeLayer);
+      }
+      entry.mode = mode;
+
+      // ボタンと凡例を更新
+      ['pace', 'hr', 'elev'].forEach((m) => {
+        const btn = document.querySelector(`[data-gps-btn="${raceId}-${m}"]`);
+        if (!btn) return;
+        if (m === mode) {
+          btn.className = 'px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition';
+        } else {
+          btn.className = 'px-2.5 py-1 rounded-lg text-slate-400 hover:text-slate-200 transition';
+        }
+      });
+
+      const legendEl = document.getElementById(`race-gps-legend-${raceId}`);
+      if (legendEl) {
+        if (mode === 'hr') {
+          legendEl.firstElementChild.innerHTML = '🫀 心拍色分け：<span class="text-sky-400 font-bold">■ 〜155bpm</span> ➔ <span class="text-amber-300 font-bold">■ 175bpm</span> ➔ <span class="text-rose-400 font-bold">■ 190bpm〜</span>';
+        } else if (mode === 'elev') {
+          legendEl.firstElementChild.innerHTML = '⛰️ 標高色分け：<span class="text-sky-400 font-bold">■ 海沿い (0m)</span> ➔ <span class="text-emerald-400 font-bold">■ 中腹 (30m)</span> ➔ <span class="text-orange-400 font-bold">■ 頂上付近 (60m)</span>';
+        } else {
+          legendEl.firstElementChild.innerHTML = '⚡ ペース色分け：<span class="text-emerald-400 font-bold">■ 速い (5:00/km〜)</span> ➔ <span class="text-amber-300 font-bold">■ 巡航 (5:35/km)</span> ➔ <span class="text-rose-400 font-bold">■ 上り・遅め (6:20/km〜)</span>';
+        }
+      }
+    }
+
+    function setRaceGpsMode(raceId, mode) {
+      _renderRaceGpsSegments(raceId, mode);
+    }
+
+    function initRaceGpsMaps() {
+      if (typeof L === 'undefined') return;
+      document.querySelectorAll('.race-gps-map').forEach((el) => {
+        const raceId = el.dataset.raceId;
+        if (!raceId) return;
+        if (el.offsetParent === null) return;
+
+        if (raceGpsRegistry[raceId]) {
+          raceGpsRegistry[raceId].map.invalidateSize();
+          return;
+        }
+
+        const dataEl = document.getElementById(`race-gps-data-${raceId}`);
+        if (!dataEl) return;
+        let data = null;
+        try {
+          data = JSON.parse(dataEl.textContent || '{}');
+        } catch (e) {
+          return;
+        }
+        if (!data || !data.points || data.points.length < 2) return;
+
+        const map = L.map(el, {
+          zoomControl: true,
+          scrollWheelZoom: false,
+        });
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+          attribution: '&copy; OpenStreetMap &copy; CARTO',
+          maxZoom: 18,
+        }).addTo(map);
+
+        const routeLayer = L.layerGroup().addTo(map);
+
+        // Start / Finish / 5km マーカー
+        const makePin = (text, bg, border) => L.divIcon({
+          className: '',
+          html: `<div style="background:${bg};color:#0f172a;border:2px solid ${border};border-radius:9999px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:10px;font-family:monospace;box-shadow:0 2px 6px rgba(0,0,0,0.6);">${text}</div>`,
+          iconSize: [24, 24],
+          iconAnchor: [12, 12],
+        });
+
+        if (data.start) {
+          L.marker([data.start.lat, data.start.lon], { icon: makePin('S', '#34d399', '#ecfdf5') })
+            .bindTooltip('スタート (0km)', { direction: 'top' })
+            .addTo(map);
+        }
+        if (data.finish) {
+          L.marker([data.finish.lat, data.finish.lon], { icon: makePin('G', '#fbbf24', '#fffbeb') })
+            .bindTooltip('ゴール', { direction: 'top' })
+            .addTo(map);
+        }
+        (data.milestones || []).forEach((ms) => {
+          L.marker([ms.lat, ms.lon], {
+            icon: L.divIcon({
+              className: '',
+              html: `<div style="background:rgba(15,23,42,0.92);color:#e2e8f0;border:1.5px solid #38bdf8;border-radius:8px;padding:1px 5px;font-weight:800;font-size:10px;font-family:monospace;white-space:nowrap;box-shadow:0 2px 5px rgba(0,0,0,0.5);">${ms.km}k</div>`,
+              iconSize: [28, 18],
+              iconAnchor: [14, 9],
+            }),
+          }).bindTooltip(`${ms.km}km地点 (HR ${ms.hr || '--'} / 標高 ${ms.elev != null ? ms.elev + 'm' : '--'})`, { direction: 'top' })
+            .addTo(map);
+        });
+
+        const bounds = L.latLngBounds(data.points.map((p) => [p[0], p[1]]));
+        map.fitBounds(bounds, { padding: [26, 26] });
+
+        raceGpsRegistry[raceId] = { map, data, routeLayer, mode: 'pace' };
+        _renderRaceGpsSegments(raceId, 'pace');
       });
     }
 

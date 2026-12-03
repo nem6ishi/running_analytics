@@ -5,6 +5,7 @@
 ※プライバシー配慮のため、氏名・ゼッケン番号・順位などの個人特定情報は掲載しません。
 """
 
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 import pandas as pd
 
@@ -47,6 +48,8 @@ RACE_RECORDS: List[Dict[str, Any]] = [
         "official_distance_km": 21.0975,
         "status": "completed",
         "status_label": "完走・目標達成（サブ2突破）",
+        "allow_gps": True,
+        "fit_filename": "25231221513_ACTIVITY.fit",
         "target_time_str": "1:59:59 (サブ2)",
         "official_time_str": "1:58:02",
         "official_time_sec": 7082,
@@ -201,9 +204,83 @@ RACE_RECORDS: List[Dict[str, Any]] = [
 ]
 
 
+def _extract_race_gps_track(fit_path: Path, max_points: int = 320) -> Optional[Dict[str, Any]]:
+    """公認大会コースのFITファイルからGPSルート・マイルストーンを抽出する"""
+    if not fit_path.exists():
+        return None
+    try:
+        from fitparse import FitFile
+    except ImportError:
+        return None
+
+    try:
+        ff = FitFile(str(fit_path))
+        raw_pts = []
+        for r in ff.get_messages("record"):
+            d = {f.name: f.value for f in r}
+            lat_sc = d.get("position_lat")
+            lon_sc = d.get("position_long")
+            if lat_sc is None or lon_sc is None:
+                continue
+            lat = round(lat_sc * (180.0 / 2**31), 6)
+            lon = round(lon_sc * (180.0 / 2**31), 6)
+            dist_m = d.get("distance")
+            dist_km = round(float(dist_m) / 1000.0, 2) if dist_m is not None else 0.0
+            spd = d.get("enhanced_speed")
+            if spd is None:
+                spd = d.get("speed")
+            pace_sec = None
+            if spd is not None and float(spd) > 0.5:
+                pace_sec = int(round(max(200.0, min(600.0, 1000.0 / float(spd)))))
+            hr = d.get("heart_rate")
+            hr_val = int(hr) if hr is not None else None
+            alt = d.get("enhanced_altitude")
+            if alt is None:
+                alt = d.get("altitude")
+            elev_m = round(float(alt), 1) if alt is not None else None
+            raw_pts.append([lat, lon, dist_km, pace_sec, hr_val, elev_m])
+
+        if len(raw_pts) < 2:
+            return None
+
+        # 5kmごとのマイルストーン座標を抽出
+        milestones = []
+        next_km = 5
+        for pt in raw_pts:
+            if pt[2] >= next_km:
+                milestones.append({
+                    "km": next_km,
+                    "lat": pt[0],
+                    "lon": pt[1],
+                    "hr": pt[4],
+                    "elev": pt[5],
+                })
+                next_km += 5
+
+        # 均等間引き（始点・終点を保持）
+        n = len(raw_pts)
+        if n > max_points:
+            step = (n - 1) / (max_points - 1)
+            indices = sorted({int(round(i * step)) for i in range(max_points - 1)} | {n - 1})
+            sampled = [raw_pts[i] for i in indices]
+        else:
+            sampled = raw_pts
+
+        return {
+            "points": sampled,
+            "milestones": milestones,
+            "start": {"lat": raw_pts[0][0], "lon": raw_pts[0][1]},
+            "finish": {"lat": raw_pts[-1][0], "lon": raw_pts[-1][1]},
+            "total_points": n,
+        }
+    except Exception:
+        return None
+
+
 def prepare_race_history(
     df: pd.DataFrame,
     insights: Optional[List[Dict[str, Any]]] = None,
+    data_dir: Optional[Path] = None,
 ) -> Dict[str, Any]:
     """大会履歴データにGarmin実測データを紐付け、サマリー統計と一覧を返す"""
     insight_by_date: Dict[str, Dict[str, Any]] = {}
@@ -212,6 +289,12 @@ def prepare_race_history(
             d_str = ins.get("date")
             if d_str:
                 insight_by_date[d_str] = ins
+
+    df_by_date: Dict[str, Any] = {}
+    if df is not None and not df.empty and "date_str" in df.columns:
+        for _, row in df.iterrows():
+            d_str = str(row["date_str"])
+            df_by_date[d_str] = row
 
     enriched_races: List[Dict[str, Any]] = []
     completed_count = 0
@@ -225,18 +308,39 @@ def prepare_race_history(
     for rec in RACE_RECORDS:
         item = dict(rec)
         ins = insight_by_date.get(rec["date"])
+        row = df_by_date.get(rec["date"])
 
-        if ins and rec["status"] == "completed":
-            item["activity_id"] = ins.get("id")
-            item["garmin_dist_km"] = ins.get("distance_km")
-            item["garmin_time_str"] = ins.get("duration_str")
-            item["avg_pace_str"] = ins.get("pace_str")
-            item["avg_hr"] = ins.get("avg_hr")
-            item["max_hr"] = ins.get("max_hr")
-            item["avg_cadence"] = ins.get("avg_cadence")
-            item["ascent_m"] = ins.get("ascent")
-            item["descent_m"] = ins.get("descent")
-            item["shoes"] = ins.get("shoes") or rec.get("shoes")
+        if (ins or row is not None) and rec["status"] == "completed":
+            item["activity_id"] = ins.get("id") if ins else None
+            item["garmin_dist_km"] = (ins.get("distance_km") if ins else None) or (round(float(row["distance_km"]), 2) if row is not None and pd.notna(row.get("distance_km")) else None)
+            item["garmin_time_str"] = (ins.get("duration_str") if ins else None) or (str(row["duration_str"]) if row is not None and pd.notna(row.get("duration_str")) else None)
+            item["avg_pace_str"] = (ins.get("pace_str") if ins else None) or (str(row["pace_str"]) if row is not None and pd.notna(row.get("pace_str")) else None)
+            item["avg_hr"] = (ins.get("avg_hr") if ins else None) or (int(row["avg_hr"]) if row is not None and pd.notna(row.get("avg_hr")) else None)
+            item["max_hr"] = (ins.get("max_hr") if ins else None) or (int(row["max_hr"]) if row is not None and pd.notna(row.get("max_hr")) else None)
+
+            cadence_val = None
+            if ins and ins.get("cadence") is not None:
+                cadence_val = int(round(float(ins["cadence"])))
+            elif row is not None and pd.notna(row.get("avg_cadence")):
+                cadence_val = int(round(float(row["avg_cadence"])))
+            item["avg_cadence"] = cadence_val
+
+            ascent_val = None
+            if row is not None and pd.notna(row.get("elevation_gain")):
+                ascent_val = int(round(float(row["elevation_gain"])))
+            elif ins and ins.get("ascent") is not None:
+                ascent_val = int(round(float(ins["ascent"])))
+            item["ascent_m"] = ascent_val
+
+            descent_val = None
+            if row is not None and pd.notna(row.get("elevation_loss")):
+                descent_val = int(round(float(row["elevation_loss"])))
+            elif ins and ins.get("descent") is not None:
+                descent_val = int(round(float(ins["descent"])))
+            item["descent_m"] = descent_val
+
+            shoe_val = (ins.get("shoes") if ins else None) or (str(row["gear_name"]) if row is not None and pd.notna(row.get("gear_name")) else None) or rec.get("shoes")
+            item["shoes"] = shoe_val
         else:
             item["activity_id"] = None
             item["garmin_dist_km"] = None
@@ -247,6 +351,11 @@ def prepare_race_history(
             item["avg_cadence"] = None
             item["ascent_m"] = None
             item["descent_m"] = None
+
+        # 公認大会コースのみ明示許可フラグ(allow_gps)でGPSトラックを抽出
+        item["gps_track"] = None
+        if rec.get("allow_gps") and rec.get("fit_filename") and data_dir is not None:
+            item["gps_track"] = _extract_race_gps_track(Path(data_dir) / rec["fit_filename"])
 
         if rec["status"] == "completed":
             completed_count += 1

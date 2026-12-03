@@ -110,15 +110,43 @@
             </div>
             <div class="bg-slate-950/70 border border-slate-800/80 rounded-xl p-3">
               <span class="text-[10px] text-slate-400 font-sans block">獲得標高</span>
-              <span class="text-base font-black text-amber-300">+{{ race.ascent_m }} m</span>
+              <span class="text-base font-black text-amber-300">{% if race.ascent_m is not none %}+{{ race.ascent_m }} m{% else %}--{% endif %}</span>
             </div>
             <div class="bg-slate-950/70 border border-slate-800/80 rounded-xl p-3">
               <span class="text-[10px] text-slate-400 font-sans block">平均ピッチ</span>
-              <span class="text-base font-black text-teal-300">{{ race.avg_cadence }} spm</span>
+              <span class="text-base font-black text-teal-300">{% if race.avg_cadence is not none %}{{ race.avg_cadence }} spm{% else %}--{% endif %}</span>
             </div>
             <div class="bg-slate-950/70 border border-slate-800/80 rounded-xl p-3">
               <span class="text-[10px] text-slate-400 font-sans block">使用シューズ</span>
               <span class="text-sm font-bold text-slate-200 font-sans">{{ race.shoes }}</span>
+            </div>
+          </div>
+          {% endif %}
+
+          <!-- 大会コース GPS ルートマップ（公認大会コースのみ） -->
+          {% if race.gps_track %}
+          <div class="bg-slate-950/75 border border-slate-800/80 rounded-2xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 class="text-xs font-black text-slate-200">🗺️ 大会コース GPS ルートマップ（Garmin実測・{{ race.gps_track.total_points }}点）</h4>
+                <p class="text-[11px] text-slate-400 mt-0.5">ルート上の色分けを「ペース・心拍・標高」で切り替え可能。S＝スタート / G＝ゴール / 5km毎マーカー付き</p>
+              </div>
+              <div class="inline-flex items-center gap-1 bg-slate-900 border border-slate-800 rounded-xl p-1 text-[11px] font-bold">
+                <button type="button" onclick="setRaceGpsMode('{{ race.id }}', 'pace')" data-gps-btn="{{ race.id }}-pace"
+                  class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition">⚡ ペース</button>
+                <button type="button" onclick="setRaceGpsMode('{{ race.id }}', 'hr')" data-gps-btn="{{ race.id }}-hr"
+                  class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-slate-200 transition">🫀 心拍</button>
+                <button type="button" onclick="setRaceGpsMode('{{ race.id }}', 'elev')" data-gps-btn="{{ race.id }}-elev"
+                  class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-slate-200 transition">⛰️ 標高</button>
+              </div>
+            </div>
+            <div class="race-gps-map w-full h-80 sm:h-96 rounded-xl overflow-hidden border border-slate-800 z-0"
+              id="race-gps-map-{{ race.id }}"
+              data-race-id="{{ race.id }}"></div>
+            <script type="application/json" id="race-gps-data-{{ race.id }}">{{ race.gps_track | tojson }}</script>
+            <div id="race-gps-legend-{{ race.id }}" class="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-slate-400">
+              <span>⚡ ペース色分け：<span class="text-emerald-400 font-bold">■ 速い (5:00/km〜)</span> ➔ <span class="text-amber-300 font-bold">■ 巡航 (5:35/km)</span> ➔ <span class="text-rose-400 font-bold">■ 上り・遅め (6:20/km〜)</span></span>
+              <span>※公認大会コースのためGPSデータを掲載</span>
             </div>
           </div>
           {% endif %}

@@ -56,7 +56,7 @@ def build():
     print("Analyzing data & generating insights...")
     analytics_data = prepare_full_analytics(df, fit_dict, data_dir=data_dir)
     schedule_data = prepare_full_schedule(df)
-    race_history_data = prepare_race_history(df, analytics_data["insights"])
+    race_history_data = prepare_race_history(df, analytics_data["insights"], data_dir=data_dir)
 
     print("Rendering HTML with Jinja2...")
     env = Environment(loader=FileSystemLoader(templates_dir), autoescape=True)
