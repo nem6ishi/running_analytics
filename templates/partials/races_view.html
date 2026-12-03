@@ -172,6 +172,111 @@
             {% endif %}
           </div>
 
+          <!-- 特別詳細分析評価レポート（完走大会の深掘り解析） -->
+          {% if race.detailed_report %}
+          {% set dr = race.detailed_report %}
+          <div class="pt-5 border-t border-slate-800/80 space-y-5">
+            <!-- 評価ヘッダー -->
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-amber-950/35 via-slate-900/80 to-emerald-950/30 border border-amber-500/30 rounded-2xl px-4 py-3">
+              <div class="flex items-center space-x-3">
+                <span class="px-3 py-1 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/50 font-mono font-black text-sm shrink-0">総合 {{ dr.grade }} 評価</span>
+                <div>
+                  <span class="text-[10px] text-amber-300/90 font-bold block">🔬 大会特別・精密分析レポート</span>
+                  <p class="text-xs sm:text-sm font-bold text-white">{{ dr.grade_title }}</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4大プロ指標カード -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {% for km in dr.key_metrics %}
+              <div class="bg-slate-950/80 border border-slate-800/80 rounded-2xl p-3.5 space-y-1">
+                <span class="text-[10px] text-slate-400 font-bold block">{{ km.label }}</span>
+                <div class="text-xl font-black font-mono {{ km.accent }}">{{ km.value }}</div>
+                <p class="text-[11px] text-slate-400 leading-snug">{{ km.sub }}</p>
+              </div>
+              {% endfor %}
+            </div>
+
+            <!-- 地形別パフォーマンス ＆ 4分割スプリット -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <!-- 左: 地形別パフォーマンス解剖 -->
+              <div class="lg:col-span-6 space-y-2.5">
+                <h4 class="text-xs font-black text-slate-200">⛰️ 地形別パフォーマンス解剖（勾配 ±2% 基準）</h4>
+                <div class="overflow-x-auto rounded-2xl border border-slate-800/80 bg-slate-950/60">
+                  <table class="w-full text-left border-collapse text-xs font-mono">
+                    <thead>
+                      <tr class="border-b border-slate-800 text-[10px] text-slate-400 bg-slate-900/70">
+                        <th class="py-2 px-3 font-sans">地形</th>
+                        <th class="py-2 px-2.5">距離 (比率)</th>
+                        <th class="py-2 px-2.5">ペース</th>
+                        <th class="py-2 px-2.5">心拍</th>
+                        <th class="py-2 px-2.5">ピッチ/歩幅</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800/60">
+                      {% for tb in dr.terrain_breakdown %}
+                      <tr class="hover:bg-slate-900/40">
+                        <td class="py-2 px-3 font-sans font-bold text-slate-200 whitespace-nowrap">{{ tb.name }}</td>
+                        <td class="py-2 px-2.5 text-slate-300 whitespace-nowrap">{{ tb.dist }}</td>
+                        <td class="py-2 px-2.5 text-emerald-400 font-bold">{{ tb.pace }}</td>
+                        <td class="py-2 px-2.5 text-rose-300 font-bold">{{ tb.hr }}</td>
+                        <td class="py-2 px-2.5 text-teal-300 whitespace-nowrap">{{ tb.cadence }} / {{ tb.stride }}</td>
+                      </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+                <p class="text-xs text-slate-300 bg-slate-950/60 border border-slate-800/70 rounded-xl px-3.5 py-2.5 leading-relaxed">
+                  💡 {{ dr.terrain_comment }}
+                </p>
+              </div>
+
+              <!-- 右: 4分割スプリット推移 -->
+              <div class="lg:col-span-6 space-y-2.5">
+                <h4 class="text-xs font-black text-slate-200">📈 4分割スプリット ＆ 効率係数 (EF) 推移</h4>
+                <div class="overflow-x-auto rounded-2xl border border-slate-800/80 bg-slate-950/60">
+                  <table class="w-full text-left border-collapse text-xs font-mono">
+                    <thead>
+                      <tr class="border-b border-slate-800 text-[10px] text-slate-400 bg-slate-900/70">
+                        <th class="py-2 px-3 font-sans">区間</th>
+                        <th class="py-2 px-2.5">ペース</th>
+                        <th class="py-2 px-2.5">心拍</th>
+                        <th class="py-2 px-2.5">効率EF</th>
+                        <th class="py-2 px-2.5 font-sans">評価メモ</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800/60">
+                      {% for qs in dr.quarter_splits %}
+                      <tr class="hover:bg-slate-900/40 {% if loop.last %}bg-emerald-950/25{% endif %}">
+                        <td class="py-2 px-3 font-sans font-bold text-slate-200 whitespace-nowrap">{{ qs.label }}</td>
+                        <td class="py-2 px-2.5 font-bold {% if loop.last %}text-amber-300{% else %}text-emerald-400{% endif %}">{{ qs.pace }}</td>
+                        <td class="py-2 px-2.5 text-rose-300">{{ qs.hr }}</td>
+                        <td class="py-2 px-2.5 font-bold {% if loop.last %}text-emerald-300{% else %}text-slate-200{% endif %}">{{ qs.ef }}</td>
+                        <td class="py-2 px-2.5 font-sans text-[11px] text-slate-400">{{ qs.note }}</td>
+                      </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- 次のステージへ行くための3つの伸びしろ -->
+            <div class="space-y-2.5">
+              <h4 class="text-xs font-black text-slate-200">🚀 次のステージ（10kmサブ50・ハーフ1時間40分台）への伸びしろ</h4>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                {% for gp in dr.growth_points %}
+                <div class="bg-slate-950/70 border border-slate-800/80 rounded-2xl p-4 space-y-1.5">
+                  <div class="text-xs font-black text-emerald-300">{{ loop.index }}. {{ gp.title }}</div>
+                  <p class="text-[11px] text-slate-300 leading-relaxed">{{ gp.desc }}</p>
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+          {% endif %}
+
         </article>
         {% endfor %}
       </section>
