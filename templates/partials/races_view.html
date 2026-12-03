@@ -198,6 +198,124 @@
               {% endfor %}
             </div>
 
+            <!-- 5軸レーダーチャート ＆ 心拍ゾーンバー・最速区間・ピーキング -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <!-- 左 (5列): 5軸レーダーチャート -->
+              {% if dr.radar_scores %}
+              <div class="lg:col-span-5 bg-slate-950/75 border border-slate-800/80 rounded-2xl p-4 flex flex-col justify-between space-y-3">
+                <div>
+                  <h4 class="text-xs font-black text-slate-200">🕸️ 5軸パフォーマンス評価（100点満点）</h4>
+                  <p class="text-[11px] text-slate-400 mt-0.5">{{ dr.radar_scores.summary }}</p>
+                </div>
+                <div class="relative h-56 w-full flex items-center justify-center">
+                  <canvas class="race-radar-chart"
+                    data-labels='{{ dr.radar_scores["labels"] | tojson }}'
+                    data-values='{{ dr.radar_scores["values"] | tojson }}'></canvas>
+                </div>
+                <div class="grid grid-cols-5 gap-1 text-center font-mono text-[10px]">
+                  {% for i in range(dr.radar_scores["labels"] | length) %}
+                  <div class="bg-slate-900/80 border border-slate-800 rounded-lg py-1 px-1">
+                    <span class="text-slate-400 block font-sans text-[9px] truncate">{{ dr.radar_scores["labels"][i] }}</span>
+                    <span class="text-emerald-400 font-black">{{ dr.radar_scores["values"][i] }}</span>
+                  </div>
+                  {% endfor %}
+                </div>
+              </div>
+              {% endif %}
+
+              <!-- 右 (7列): 心拍ゾーンバー ＋ 最速区間 ＋ 当日朝ピーキング -->
+              <div class="lg:col-span-7 space-y-4">
+                <!-- 心拍ゾーン滞在率バー -->
+                {% if dr.hr_zones %}
+                <div class="bg-slate-950/75 border border-slate-800/80 rounded-2xl p-4 space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <h4 class="text-xs font-black text-slate-200">❤️ 心拍ゾーン滞在率（Z1〜Z5）</h4>
+                    <span class="text-[10px] text-slate-400 font-mono">最大心拍 196 bpm 基準</span>
+                  </div>
+                  <div class="w-full h-3.5 rounded-full overflow-hidden flex bg-slate-900 border border-slate-800">
+                    {% for z in dr.hr_zones %}
+                    {% if z.pct > 0 %}
+                    <div class="{{ z.color }} h-full" style="width: {{ z.pct }}%;" title="{{ z.zone }} ({{ z.label }} bpm): {{ z.pct }}%"></div>
+                    {% endif %}
+                    {% endfor %}
+                  </div>
+                  <div class="grid grid-cols-5 gap-1.5 font-mono text-[10px] text-center">
+                    {% for z in dr.hr_zones %}
+                    <div class="bg-slate-900/70 border border-slate-800/80 rounded-lg py-1 px-1">
+                      <span class="inline-block w-2 h-2 rounded-full {{ z.color }} mr-0.5"></span>
+                      <span class="font-bold text-slate-200">{{ z.zone }}</span>
+                      <span class="block text-white font-black">{{ z.pct }}%</span>
+                      <span class="block text-[9px] text-slate-500">{{ z.label }}</span>
+                    </div>
+                    {% endfor %}
+                  </div>
+                </div>
+                {% endif %}
+
+                <!-- レース中最速区間ハイライト -->
+                {% if dr.fastest_segments %}
+                <div class="bg-slate-950/75 border border-slate-800/80 rounded-2xl p-4 space-y-2.5">
+                  <h4 class="text-xs font-black text-slate-200">⚡ レース中最速区間ハイライト</h4>
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono">
+                    {% for fs in dr.fastest_segments %}
+                    <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5">
+                      <span class="text-[10px] text-slate-400 font-sans block">{{ fs.label }}</span>
+                      <span class="text-base font-black text-amber-300 block mt-0.5">{{ fs.value }}</span>
+                      <span class="text-[9px] text-slate-400 font-sans block mt-0.5 leading-tight">{{ fs.detail }}</span>
+                    </div>
+                    {% endfor %}
+                  </div>
+                </div>
+                {% endif %}
+
+                <!-- 当日朝のピーキング状態 -->
+                {% if dr.peaking_snapshot %}
+                {% set pk = dr.peaking_snapshot %}
+                <div class="bg-slate-950/75 border border-emerald-500/25 rounded-2xl p-4 space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h4 class="text-xs font-black text-emerald-300">🎯 当日朝のピーキング状態（再現可能な調整レシピ）</h4>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono text-[10px] font-bold">朝 TSB {{ pk.morning_tsb }}（{{ pk.tsb_status }}）</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-3 font-mono text-[11px] text-slate-300">
+                    <span>前日 CTL: <strong class="text-white">{{ pk.pre_ctl }}</strong></span>
+                    <span>前日 ATL: <strong class="text-white">{{ pk.pre_atl }}</strong></span>
+                    <span>レース負荷 TRIMP: <strong class="text-rose-300">{{ pk.race_trimp }}</strong></span>
+                  </div>
+                  <p class="text-[11px] text-slate-300 leading-relaxed">🧭 {{ pk.taper_recipe }}</p>
+                </div>
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- 事前目標プラン vs 実績の対比表 -->
+            {% if dr.plan_vs_actual %}
+            <div class="space-y-2.5">
+              <h4 class="text-xs font-black text-slate-200">📋 事前目標プラン vs 実績 検証表</h4>
+              <div class="overflow-x-auto rounded-2xl border border-slate-800/80 bg-slate-950/60">
+                <table class="w-full text-left border-collapse text-xs font-mono">
+                  <thead>
+                    <tr class="border-b border-slate-800 text-[10px] text-slate-400 bg-slate-900/70">
+                      <th class="py-2 px-3 font-sans">フェーズ</th>
+                      <th class="py-2 px-3">事前プラン</th>
+                      <th class="py-2 px-3">実測結果</th>
+                      <th class="py-2 px-3 font-sans">検証評価</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-800/60">
+                    {% for pv in dr.plan_vs_actual %}
+                    <tr class="hover:bg-slate-900/40">
+                      <td class="py-2.5 px-3 font-sans font-bold text-slate-200 whitespace-nowrap">{{ pv.phase }}</td>
+                      <td class="py-2.5 px-3 text-slate-400">{{ pv.plan }}</td>
+                      <td class="py-2.5 px-3 text-white font-bold">{{ pv.actual }}</td>
+                      <td class="py-2.5 px-3 font-sans"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ pv.badge }}">{{ pv.verdict }}</span></td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            {% endif %}
+
             <!-- 地形別パフォーマンス ＆ 4分割スプリット -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
               <!-- 左: 地形別パフォーマンス解剖 -->
@@ -261,6 +379,36 @@
                 </div>
               </div>
             </div>
+
+            <!-- 3つのプロ視点インサイト（激坂回復・本番ブースト・エネルギー） -->
+            {% if dr.deep_insights %}
+            <div class="space-y-2.5">
+              <h4 class="text-xs font-black text-slate-200">🧠 生理学・実戦ディープインサイト</h4>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                {% for di in dr.deep_insights %}
+                <div class="bg-slate-950/75 border border-slate-800/80 rounded-2xl p-4 space-y-1.5">
+                  <div class="text-xs font-black text-sky-300">{{ di.icon }} {{ di.title }}</div>
+                  <p class="text-[11px] text-slate-300 leading-relaxed">{{ di.desc }}</p>
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+            {% endif %}
+
+            <!-- 当日の装備・移動・コンディション運用ログ -->
+            {% if dr.operation_log %}
+            <div class="bg-slate-950/60 border border-slate-800/80 rounded-2xl p-4 space-y-2.5">
+              <h4 class="text-xs font-black text-slate-200">🎒 当日の運用・コンディション記録（次回への実戦ナレッジ）</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                {% for op in dr.operation_log %}
+                <div class="bg-slate-900/70 border border-slate-800/70 rounded-xl px-3 py-2">
+                  <span class="text-[10px] text-slate-400 font-bold block">{{ op.label }}</span>
+                  <span class="text-slate-200 leading-snug block mt-0.5">{{ op.value }}</span>
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+            {% endif %}
 
             <!-- 次のステージへ行くための3つの伸びしろ -->
             <div class="space-y-2.5">

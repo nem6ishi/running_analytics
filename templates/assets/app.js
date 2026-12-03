@@ -3102,6 +3102,9 @@ const {
       }
 
       requestAnimationFrame(() => {
+        if (viewName === 'races' || viewName === 'all') {
+          initRaceRadarCharts();
+        }
         resizeVisibleCharts(document.querySelector('main'));
       });
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3232,9 +3235,61 @@ const {
       });
     }
 
+    function initRaceRadarCharts() {
+      if (typeof Chart === 'undefined') return;
+      document.querySelectorAll('.race-radar-chart').forEach((canvas) => {
+        if (canvas.dataset.initialized === 'true') return;
+        if (canvas.offsetParent === null) return;
+        let labels = [];
+        let values = [];
+        try {
+          labels = JSON.parse(canvas.dataset.labels || '[]');
+          values = JSON.parse(canvas.dataset.values || '[]');
+        } catch (e) {
+          return;
+        }
+        if (!labels.length || !values.length) return;
+        canvas.dataset.initialized = 'true';
+        new Chart(canvas.getContext('2d'), {
+          type: 'radar',
+          data: {
+            labels: labels,
+            datasets: [{
+              label: '評価スコア',
+              data: values,
+              backgroundColor: 'rgba(16, 185, 129, 0.22)',
+              borderColor: '#34d399',
+              borderWidth: 2,
+              pointBackgroundColor: '#fbbf24',
+              pointBorderColor: '#0f172a',
+              pointRadius: 3.5,
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              r: {
+                min: 50,
+                max: 100,
+                ticks: { stepSize: 10, display: false },
+                grid: { color: 'rgba(148, 163, 184, 0.18)' },
+                angleLines: { color: 'rgba(148, 163, 184, 0.18)' },
+                pointLabels: { color: '#cbd5e1', font: { size: 11, weight: 'bold' } }
+              }
+            },
+            plugins: {
+              legend: { display: false }
+            }
+          }
+        });
+      });
+    }
+
     // ページ初期ロード時のハッシュチェック & クエリパラメータチェック (?act=ID)
     window.addEventListener('DOMContentLoaded', () => {
       filterSchedule('all');
+      initRaceRadarCharts();
       const urlParams = new URLSearchParams(window.location.search);
       const actParam = urlParams.get('act') || urlParams.get('id');
       const hash = window.location.hash.replace('#', '');

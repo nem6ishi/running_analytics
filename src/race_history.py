@@ -69,6 +69,38 @@ RACE_RECORDS: List[Dict[str, Any]] = [
         "detailed_report": {
             "grade": "SS",
             "grade_title": "中級者から上級者への扉を開いた完全出力一定・ネガティブフィニッシュ",
+            "radar_scores": {
+                "labels": ["スピード", "持久力", "起伏対応", "フォーム安定", "終盤余力"],
+                "values": [88, 96, 98, 95, 97],
+                "summary": "起伏対応(98)・終盤余力(97)・持久力(96)が突出した完成度。スピード(88)は軽量シューズ＆10kmサブ50強化でさらに伸長可能。",
+            },
+            "hr_zones": [
+                {"zone": "Z1", "label": "<138", "pct": 0.0, "color": "bg-slate-600"},
+                {"zone": "Z2", "label": "138-147", "pct": 0.2, "color": "bg-emerald-500"},
+                {"zone": "Z3", "label": "148-164", "pct": 1.3, "color": "bg-sky-500"},
+                {"zone": "Z4", "label": "165-176", "pct": 29.3, "color": "bg-amber-500"},
+                {"zone": "Z5", "label": "177-196", "pct": 69.2, "color": "bg-rose-500"},
+            ],
+            "fastest_segments": [
+                {"label": "最速 1km (下り)", "value": "4:58", "detail": "Lap 15 (-62m・HR 175)"},
+                {"label": "最速 1km (終盤)", "value": "5:02", "detail": "Lap 21 (+24/-20m・HR 185)"},
+                {"label": "最速 5km 区間", "value": "26:35", "detail": "Lap 15〜19 (平均 5:19/km)"},
+                {"label": "最速 10km 区間", "value": "55:31", "detail": "Lap 1〜10 (平均 5:33/km)"},
+            ],
+            "peaking_snapshot": {
+                "morning_tsb": "+5.6",
+                "tsb_status": "フレッシュ / 絶好調圏",
+                "pre_ctl": "21.5",
+                "pre_atl": "15.9",
+                "race_trimp": "328.3",
+                "taper_recipe": "11/23 10kmドレスリハーサル(5:32/km) ➔ 11/25 水泳750m(着地衝撃ゼロ) ➔ 11/26〜28 完全休養＆カーボチャージ",
+            },
+            "plan_vs_actual": [
+                {"phase": "序盤アップ (0〜3km)", "plan": "5:50〜5:55/km (HR 155-162)", "actual": "5:43/km (HR 176)", "verdict": "やや速め・移動興奮でHR高め", "badge": "bg-amber-500/20 text-amber-300"},
+                {"phase": "前半巡航 (4〜9km)", "plan": "5:35〜5:40/km (HR 165-172)", "actual": "5:26/km (HR 177)", "verdict": "目標をキロ10秒上回る貯金", "badge": "bg-emerald-500/20 text-emerald-300"},
+                {"phase": "激坂攻略 (10〜15km)", "plan": "上り5:50〜6:30 / 下り回収", "actual": "上り6:25-6:32 / 下り4:58-5:05", "verdict": "作戦100点・脚を完全温存", "badge": "bg-emerald-500/20 text-emerald-300"},
+                {"phase": "終盤・ゴール (16〜21.4km)", "plan": "5:32〜5:35/km ➔ 1:59:59", "actual": "5:16/km ➔ 公式 1:58:02", "verdict": "目標約2分更新・鬼の加速！", "badge": "bg-amber-500/20 text-amber-300"},
+            ],
             "key_metrics": [
                 {
                     "label": "有酸素デカップリング",
@@ -94,6 +126,29 @@ RACE_RECORDS: List[Dict[str, Any]] = [
                     "sub": "Z4 (29.3%) ＋ Z5 (69.2%)・VO2max 52.0到達",
                     "accent": "text-rose-300",
                 },
+            ],
+            "deep_insights": [
+                {
+                    "icon": "⛰️",
+                    "title": "激坂後の即座な心拍回復力",
+                    "desc": "Lap14(+43m激坂・HR180)の直後、Lap15(-62m下り)を4:58/kmへ加速しながら心拍は175bpm(-5bpm)へ即座に回復。心肺の回復レスポンスが極めて優秀です。",
+                },
+                {
+                    "icon": "⚡",
+                    "title": "本番ブースト(+13bpm) ＆ 平地換算力",
+                    "desc": "11/23練習10km(5:32/km・HR165)とほぼ同ペースながら、早朝移動・強風・起伏により+13bpm上昇。平地・好条件で走ればすでに1時間50〜52分相当の実力です。",
+                },
+                {
+                    "icon": "🔥",
+                    "title": "エネルギー消費 (1,399 kcal)",
+                    "desc": "Z4〜Z5滞在98.5%の高強度のため糖質燃焼比率が高いレース展開。2時間弱をガス欠なしで走り切れたのは直前のカーボチャージ成功の証です。",
+                },
+            ],
+            "operation_log": [
+                {"label": "移動・前日条件", "value": "悪天候欠航により当日05:00臨時便 ➔ 09:50着 ➔ 11:00スタート（タフな当日入り）"},
+                {"label": "気象・ウェア", "value": "晴時々曇 17〜21℃・北北西の強風 8〜10m/s / ゲルニンバス"},
+                {"label": "身体・トラブル", "value": "レース中の右膝違和感ゼロ・エイド立ち止まりゼロ・胃腸トラブルなし"},
+                {"label": "次回への教訓", "value": "当日朝入りでも前夜自宅熟睡＋水泳ピーキングは有効。スタート直後の高心拍対策に深呼吸・3km徹底抑制を継続"},
             ],
             "terrain_breakdown": [
                 {
