@@ -3234,7 +3234,7 @@ const {
 
     // ページ初期ロード時のハッシュチェック & クエリパラメータチェック (?act=ID)
     window.addEventListener('DOMContentLoaded', () => {
-      filterSchedule('upcoming');
+      filterSchedule('all');
       const urlParams = new URLSearchParams(window.location.search);
       const actParam = urlParams.get('act') || urlParams.get('id');
       const hash = window.location.hash.replace('#', '');

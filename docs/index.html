@@ -6424,24 +6424,24 @@
       </div>
     </div>
 
-    <!-- 📊 SECTION 1 (最優先表示): 全42日間トレーニングスケジュール通し表 -->
+    <!-- 📊 SECTION 1 (最優先表示): 直近3週間トレーニングスケジュール（過去1週間〜今後2週間） -->
     <div class="glass-card rounded-3xl p-5 sm:p-6 border border-slate-800 space-y-4 shadow-2xl">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
         <div>
           <h2 class="text-base sm:text-lg font-black text-white tracking-tight flex items-center space-x-2">
             <span>📋</span>
-            <span>全42日間トレーニングスケジュール通し表</span>
+            <span>トレーニングスケジュール（過去1週間 〜 今後2週間）</span>
           </h2>
-          <p class="text-xs text-slate-400 mt-0.5">10/26(月) 〜 12/06(日) NAHAマラソン本番まで週の区切りなしで一覧（最初の3kmはウォームアップ）</p>
+          <p class="text-xs text-slate-400 mt-0.5">11/26 (木) 〜 12/17 (木) の計 22 日間を表示（最初の3kmはウォームアップ）</p>
         </div>
 
         <!-- フィルターボタン群 -->
         <div class="flex flex-wrap items-center gap-1.5 p-1 bg-slate-900 border border-slate-800 rounded-2xl text-xs font-bold">
-          <button onclick="filterSchedule('upcoming')" id="btn-upcoming" class="sched-filter-btn active px-3 py-1.5 rounded-xl transition">
-            📍 今日〜今後
+          <button onclick="filterSchedule('all')" id="btn-all" class="sched-filter-btn active px-3 py-1.5 rounded-xl transition">
+            すべて (過去1週〜今後2週)
           </button>
-          <button onclick="filterSchedule('all')" id="btn-all" class="sched-filter-btn px-3 py-1.5 rounded-xl transition text-slate-400 hover:text-slate-200">
-            すべて (全42日)
+          <button onclick="filterSchedule('upcoming')" id="btn-upcoming" class="sched-filter-btn px-3 py-1.5 rounded-xl transition text-slate-400 hover:text-slate-200">
+            📍 今日〜今後2週間
           </button>
           <button onclick="filterSchedule('run')" id="btn-run" class="sched-filter-btn px-3 py-1.5 rounded-xl transition text-slate-400 hover:text-slate-200">
             🏃 ランのみ
@@ -6450,7 +6450,7 @@
             🔥 ポイント/LSD
           </button>
           <button onclick="filterSchedule('rest')" id="btn-rest" class="sched-filter-btn px-3 py-1.5 rounded-xl transition text-slate-400 hover:text-slate-200">
-            🛌 休養・遠征
+            🛌 休養・リハビリ
           </button>
         </div>
       </div>
@@ -6626,1785 +6626,6 @@
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-800/60 font-sans" id="schedule-tbody">
-            
-            <tr class="sched-row transition hover:bg-slate-900/60 "
-                
-                data-category="point"
-                data-status="done"
-                data-hasrun="true">
-              
-              <!-- 日付・曜日 -->
-              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
-                <div class="flex items-center space-x-1.5">
-                  <span class="font-bold text-white">
-                    10/26 (月)
-                  </span>
-                  
-                </div>
-              </td>
-
-              <!-- 状態 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-emerald-500/20 text-emerald-300 border-emerald-500/30">
-                  ✅ 完了
-                </span>
-              </td>
-
-              <!-- 種別 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="font-bold text-[11px] text-amber-400">
-                  🔥 ポイント走
-                </span>
-              </td>
-
-              <!-- メニュー・内容 -->
-              <td class="py-3 px-3 min-w-[200px]">
-                <div class="font-bold text-white tracking-tight text-xs">8km ビルドアップ走</div>
-                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">3kmアップ ➔ 4km加速 (5:32→4:58/km) ➔ 1kmダウン</div>
-              </td>
-
-              <!-- 設定ペース / 心拍 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                <div class="text-emerald-400 font-bold">5:30 ➔ 4:58/km</div>
-                <div class="text-[10px] text-slate-400">HR 160 ➔ 186 bpm</div>
-              </td>
-
-              <!-- 目的・ポイント -->
-              <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
-                スピード刺激注入。Lap7でサブ50（5:00/km）を突破するキレを確認
-              </td>
-
-              <!-- 実走実績 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                
-                <a href="index.html?act=54#activity" class="block bg-slate-900 border border-emerald-500/40 hover:border-emerald-400 hover:bg-emerald-950/30 rounded-xl p-2 text-center shadow-inner transition group" title="クリックしてこの日の個別分析・グラフを表示">
-                  <div class="text-xs font-black text-emerald-400 group-hover:text-emerald-300 flex items-center justify-center gap-1">
-                    <span>8.0km (5:34)</span>
-                    <span class="text-[10px] text-emerald-500 group-hover:translate-x-0.5 transition-transform">→</span>
-                  </div>
-                  <div class="text-[10px] text-slate-400 mt-0.5">HR 173bpm • 00:44:34</div>
-                </a>
-                
-              </td>
-            </tr>
-            
-            <tr class="sched-row transition hover:bg-slate-900/60 "
-                
-                data-category="rest"
-                data-status="done"
-                data-hasrun="false">
-              
-              <!-- 日付・曜日 -->
-              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
-                <div class="flex items-center space-x-1.5">
-                  <span class="font-bold text-white">
-                    10/27 (火)
-                  </span>
-                  
-                </div>
-              </td>
-
-              <!-- 状態 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-emerald-500/20 text-emerald-300 border-emerald-500/30">
-                  ✅ 完了
-                </span>
-              </td>
-
-              <!-- 種別 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="font-bold text-[11px] text-slate-400">
-                  🛌 完全休養
-                </span>
-              </td>
-
-              <!-- メニュー・内容 -->
-              <td class="py-3 px-3 min-w-[200px]">
-                <div class="font-bold text-white tracking-tight text-xs">完全休養</div>
-                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">超回復・温冷交代浴・下肢ストレッチ</div>
-              </td>
-
-              <!-- 設定ペース / 心拍 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                <div class="text-emerald-400 font-bold">-</div>
-                <div class="text-[10px] text-slate-400">-</div>
-              </td>
-
-              <!-- 目的・ポイント -->
-              <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
-                ビルドアップ走の筋疲労抜き
-              </td>
-
-              <!-- 実走実績 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                
-                <span class="text-slate-600 text-center block">-</span>
-                
-              </td>
-            </tr>
-            
-            <tr class="sched-row transition hover:bg-slate-900/60 "
-                
-                data-category="swim"
-                data-status="done"
-                data-hasrun="false">
-              
-              <!-- 日付・曜日 -->
-              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
-                <div class="flex items-center space-x-1.5">
-                  <span class="font-bold text-white">
-                    10/28 (水)
-                  </span>
-                  
-                </div>
-              </td>
-
-              <!-- 状態 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-emerald-500/20 text-emerald-300 border-emerald-500/30">
-                  ✅ 完了
-                </span>
-              </td>
-
-              <!-- 種別 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="font-bold text-[11px] text-cyan-400">
-                  🏊 水泳・アクティブ
-                </span>
-              </td>
-
-              <!-- メニュー・内容 -->
-              <td class="py-3 px-3 min-w-[200px]">
-                <div class="font-bold text-white tracking-tight text-xs">完全休養 / リカバリースイム</div>
-                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">ジムプール 1,150m (アップ150m ＋ クロール20往復1,000m)</div>
-              </td>
-
-              <!-- 設定ペース / 心拍 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                <div class="text-emerald-400 font-bold">-</div>
-                <div class="text-[10px] text-slate-400">-</div>
-              </td>
-
-              <!-- 目的・ポイント -->
-              <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
-                着地衝撃ゼロで肩甲骨・体幹・股関節をほぐすアクティブリフレッシュ
-              </td>
-
-              <!-- 実走実績 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                
-                <span class="text-slate-600 text-center block">-</span>
-                
-              </td>
-            </tr>
-            
-            <tr class="sched-row transition hover:bg-slate-900/60 "
-                
-                data-category="point"
-                data-status="done"
-                data-hasrun="true">
-              
-              <!-- 日付・曜日 -->
-              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
-                <div class="flex items-center space-x-1.5">
-                  <span class="font-bold text-white">
-                    10/29 (木)
-                  </span>
-                  
-                </div>
-              </td>
-
-              <!-- 状態 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-emerald-500/20 text-emerald-300 border-emerald-500/30">
-                  ✅ 完了
-                </span>
-              </td>
-
-              <!-- 種別 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="font-bold text-[11px] text-amber-400">
-                  🔥 ポイント走
-                </span>
-              </td>
-
-              <!-- メニュー・内容 -->
-              <td class="py-3 px-3 min-w-[200px]">
-                <div class="font-bold text-white tracking-tight text-xs">8.32km LTテンポ巡航走 ＋ 流し2本</div>
-                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">3kmアップ ➔ 5km LT巡航 (5:37/km) ➔ ラスト流し100m×2本 (最速3:20/km)</div>
-              </td>
-
-              <!-- 設定ペース / 心拍 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                <div class="text-emerald-400 font-bold">5:25〜5:35/km</div>
-                <div class="text-[10px] text-slate-400">心拍上限 172 bpm キャップ</div>
-              </td>
-
-              <!-- 目的・ポイント -->
-              <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
-                心拍キャップ制の遵守。乳酸クリアランス向上＆フォームのバネ改善
-              </td>
-
-              <!-- 実走実績 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                
-                <a href="index.html?act=55#activity" class="block bg-slate-900 border border-emerald-500/40 hover:border-emerald-400 hover:bg-emerald-950/30 rounded-xl p-2 text-center shadow-inner transition group" title="クリックしてこの日の個別分析・グラフを表示">
-                  <div class="text-xs font-black text-emerald-400 group-hover:text-emerald-300 flex items-center justify-center gap-1">
-                    <span>8.32km (5:40)</span>
-                    <span class="text-[10px] text-emerald-500 group-hover:translate-x-0.5 transition-transform">→</span>
-                  </div>
-                  <div class="text-[10px] text-slate-400 mt-0.5">HR 166bpm • 00:47:06</div>
-                </a>
-                
-              </td>
-            </tr>
-            
-            <tr class="sched-row transition hover:bg-slate-900/60 opacity-80"
-                
-                data-category="kanto"
-                data-status="done"
-                data-hasrun="false">
-              
-              <!-- 日付・曜日 -->
-              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
-                <div class="flex items-center space-x-1.5">
-                  <span class="font-bold text-white">
-                    10/30 (金)
-                  </span>
-                  
-                  <span class="text-[9px] px-1 py-0.2 rounded bg-slate-800 text-slate-400">遠征先</span>
-                  
-                </div>
-              </td>
-
-              <!-- 状態 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-emerald-500/20 text-emerald-300 border-emerald-500/30">
-                  ✅ 完了
-                </span>
-              </td>
-
-              <!-- 種別 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="font-bold text-[11px] text-purple-400">
-                  ✈️ 遠征・移動
-                </span>
-              </td>
-
-              <!-- メニュー・内容 -->
-              <td class="py-3 px-3 min-w-[200px]">
-                <div class="font-bold text-white tracking-tight text-xs">遠征・移動（完全アクティブレスト）</div>
-                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">ラン完全オフ・日常歩行のみ</div>
-              </td>
-
-              <!-- 設定ペース / 心拍 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                <div class="text-emerald-400 font-bold">-</div>
-                <div class="text-[10px] text-slate-400">-</div>
-              </td>
-
-              <!-- 目的・ポイント -->
-              <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
-                ラン完全オフ。移動と日常歩行で心筋・毛細血管のリモデリング
-              </td>
-
-              <!-- 実走実績 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                
-                <span class="text-slate-600 text-center block">-</span>
-                
-              </td>
-            </tr>
-            
-            <tr class="sched-row transition hover:bg-slate-900/60 opacity-80"
-                
-                data-category="kanto"
-                data-status="done"
-                data-hasrun="false">
-              
-              <!-- 日付・曜日 -->
-              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
-                <div class="flex items-center space-x-1.5">
-                  <span class="font-bold text-amber-300 font-semibold">
-                    10/31 (土)
-                  </span>
-                  
-                  <span class="text-[9px] px-1 py-0.2 rounded bg-slate-800 text-slate-400">遠征先</span>
-                  
-                </div>
-              </td>
-
-              <!-- 状態 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-emerald-500/20 text-emerald-300 border-emerald-500/30">
-                  ✅ 完了
-                </span>
-              </td>
-
-              <!-- 種別 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="font-bold text-[11px] text-purple-400">
-                  ✈️ 遠征・移動
-                </span>
-              </td>
-
-              <!-- メニュー・内容 -->
-              <td class="py-3 px-3 min-w-[200px]">
-                <div class="font-bold text-white tracking-tight text-xs">遠征滞在（完全アクティブレスト）</div>
-                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">ラン完全オフ</div>
-              </td>
-
-              <!-- 設定ペース / 心拍 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                <div class="text-emerald-400 font-bold">-</div>
-                <div class="text-[10px] text-slate-400">-</div>
-              </td>
-
-              <!-- 目的・ポイント -->
-              <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
-                積極的休養・リフレッシュ
-              </td>
-
-              <!-- 実走実績 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                
-                <span class="text-slate-600 text-center block">-</span>
-                
-              </td>
-            </tr>
-            
-            <tr class="sched-row transition hover:bg-slate-900/60 opacity-80"
-                
-                data-category="kanto"
-                data-status="done"
-                data-hasrun="false">
-              
-              <!-- 日付・曜日 -->
-              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
-                <div class="flex items-center space-x-1.5">
-                  <span class="font-bold text-amber-300 font-semibold">
-                    11/1 (日)
-                  </span>
-                  
-                  <span class="text-[9px] px-1 py-0.2 rounded bg-slate-800 text-slate-400">遠征先</span>
-                  
-                </div>
-              </td>
-
-              <!-- 状態 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-emerald-500/20 text-emerald-300 border-emerald-500/30">
-                  ✅ 完了
-                </span>
-              </td>
-
-              <!-- 種別 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="font-bold text-[11px] text-purple-400">
-                  ✈️ 遠征・移動
-                </span>
-              </td>
-
-              <!-- メニュー・内容 -->
-              <td class="py-3 px-3 min-w-[200px]">
-                <div class="font-bold text-white tracking-tight text-xs">遠征滞在（完全アクティブレスト）</div>
-                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">ラン完全オフ・入浴ストレッチ</div>
-              </td>
-
-              <!-- 設定ペース / 心拍 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                <div class="text-emerald-400 font-bold">-</div>
-                <div class="text-[10px] text-slate-400">-</div>
-              </td>
-
-              <!-- 目的・ポイント -->
-              <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
-                積極的休養・リフレッシュ
-              </td>
-
-              <!-- 実走実績 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                
-                <span class="text-slate-600 text-center block">-</span>
-                
-              </td>
-            </tr>
-            
-            <tr class="sched-row transition hover:bg-slate-900/60 opacity-80"
-                
-                data-category="kanto"
-                data-status="done"
-                data-hasrun="false">
-              
-              <!-- 日付・曜日 -->
-              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
-                <div class="flex items-center space-x-1.5">
-                  <span class="font-bold text-white">
-                    11/2 (月)
-                  </span>
-                  
-                  <span class="text-[9px] px-1 py-0.2 rounded bg-slate-800 text-slate-400">移動日</span>
-                  
-                </div>
-              </td>
-
-              <!-- 状態 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-emerald-500/20 text-emerald-300 border-emerald-500/30">
-                  ✅ 完了
-                </span>
-              </td>
-
-              <!-- 種別 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="font-bold text-[11px] text-purple-400">
-                  ✈️ 遠征・移動
-                </span>
-              </td>
-
-              <!-- メニュー・内容 -->
-              <td class="py-3 px-3 min-w-[200px]">
-                <div class="font-bold text-white tracking-tight text-xs">移動日（完全アクティブレスト）</div>
-                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">移動・完全休養</div>
-              </td>
-
-              <!-- 設定ペース / 心拍 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                <div class="text-emerald-400 font-bold">-</div>
-                <div class="text-[10px] text-slate-400">-</div>
-              </td>
-
-              <!-- 目的・ポイント -->
-              <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
-                移動疲れを残さず、翌日からの練習に備える
-              </td>
-
-              <!-- 実走実績 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                
-                <span class="text-slate-600 text-center block">-</span>
-                
-              </td>
-            </tr>
-            
-            <tr class="sched-row transition hover:bg-slate-900/60 "
-                
-                data-category="point"
-                data-status="done"
-                data-hasrun="true">
-              
-              <!-- 日付・曜日 -->
-              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
-                <div class="flex items-center space-x-1.5">
-                  <span class="font-bold text-white">
-                    11/3 (火)
-                  </span>
-                  
-                </div>
-              </td>
-
-              <!-- 状態 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-emerald-500/20 text-emerald-300 border-emerald-500/30">
-                  ✅ 完了
-                </span>
-              </td>
-
-              <!-- 種別 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="font-bold text-[11px] text-amber-400">
-                  🔥 ポイント走
-                </span>
-              </td>
-
-              <!-- メニュー・内容 -->
-              <td class="py-3 px-3 min-w-[200px]">
-                <div class="font-bold text-white tracking-tight text-xs">8.32km LTテンポ巡航走 ＋ 流し2本</div>
-                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">3kmアップ ➔ 5km LT巡航 (5:28/km) ➔ ラスト流し100m×2本 (最速3:32/km)</div>
-              </td>
-
-              <!-- 設定ペース / 心拍 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                <div class="text-emerald-400 font-bold">5:25〜5:35/km</div>
-                <div class="text-[10px] text-slate-400">心拍上限 172 bpm キャップ</div>
-              </td>
-
-              <!-- 目的・ポイント -->
-              <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
-                4日休養明け。心拍171bpmでキロ9秒短縮し、ヨロンサブ2目標を完全手懐け
-              </td>
-
-              <!-- 実走実績 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                
-                <a href="index.html?act=56#activity" class="block bg-slate-900 border border-emerald-500/40 hover:border-emerald-400 hover:bg-emerald-950/30 rounded-xl p-2 text-center shadow-inner transition group" title="クリックしてこの日の個別分析・グラフを表示">
-                  <div class="text-xs font-black text-emerald-400 group-hover:text-emerald-300 flex items-center justify-center gap-1">
-                    <span>8.32km (5:34)</span>
-                    <span class="text-[10px] text-emerald-500 group-hover:translate-x-0.5 transition-transform">→</span>
-                  </div>
-                  <div class="text-[10px] text-slate-400 mt-0.5">HR 165bpm • 00:46:24</div>
-                </a>
-                
-              </td>
-            </tr>
-            
-            <tr class="sched-row transition hover:bg-slate-900/60 "
-                
-                data-category="rest"
-                data-status="done"
-                data-hasrun="false">
-              
-              <!-- 日付・曜日 -->
-              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
-                <div class="flex items-center space-x-1.5">
-                  <span class="font-bold text-white">
-                    11/4 (水)
-                  </span>
-                  
-                </div>
-              </td>
-
-              <!-- 状態 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-emerald-500/20 text-emerald-300 border-emerald-500/30">
-                  ✅ 完了
-                </span>
-              </td>
-
-              <!-- 種別 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="font-bold text-[11px] text-slate-400">
-                  🛌 完全休養
-                </span>
-              </td>
-
-              <!-- メニュー・内容 -->
-              <td class="py-3 px-3 min-w-[200px]">
-                <div class="font-bold text-white tracking-tight text-xs">完全休養 または リカバリースイム</div>
-                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">プール 1,000m 前後（任意）</div>
-              </td>
-
-              <!-- 設定ペース / 心拍 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                <div class="text-emerald-400 font-bold">-</div>
-                <div class="text-[10px] text-slate-400">-</div>
-              </td>
-
-              <!-- 目的・ポイント -->
-              <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
-                LT走の疲労抜き＆翌日の長距離LSDに向けた脚の温存
-              </td>
-
-              <!-- 実走実績 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                
-                <span class="text-slate-600 text-center block">-</span>
-                
-              </td>
-            </tr>
-            
-            <tr class="sched-row transition hover:bg-slate-900/60 "
-                
-                data-category="long"
-                data-status="done"
-                data-hasrun="true">
-              
-              <!-- 日付・曜日 -->
-              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
-                <div class="flex items-center space-x-1.5">
-                  <span class="font-bold text-white">
-                    11/5 (木)
-                  </span>
-                  
-                </div>
-              </td>
-
-              <!-- 状態 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-emerald-500/20 text-emerald-300 border-emerald-500/30">
-                  ✅ 完了
-                </span>
-              </td>
-
-              <!-- 種別 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="font-bold text-[11px] text-emerald-400">
-                  🌟 ロングLSD
-                </span>
-              </td>
-
-              <!-- メニュー・内容 -->
-              <td class="py-3 px-3 min-w-[200px]">
-                <div class="font-bold text-white tracking-tight text-xs">【完了】21.22km 本格LSD（平均心拍145bpm Zone2死守＆ラスト3:55/km 👑）</div>
-                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">2時間41分走破 ➔ 雨上がりの公園周回で終始Zone 2徹底制御 ➔ ラスト220mスプリント3:55/km</div>
-              </td>
-
-              <!-- 設定ペース / 心拍 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                <div class="text-emerald-400 font-bold">7:15〜7:45/km</div>
-                <div class="text-[10px] text-slate-400">心拍 138〜148 bpm (Zone 2)</div>
-              </td>
-
-              <!-- 目的・ポイント -->
-              <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
-                ハーフ完走距離を達成。有酸素エンジン・毛細血管拡張と時間耐久を完全クリア
-              </td>
-
-              <!-- 実走実績 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                
-                <a href="index.html?act=57#activity" class="block bg-slate-900 border border-emerald-500/40 hover:border-emerald-400 hover:bg-emerald-950/30 rounded-xl p-2 text-center shadow-inner transition group" title="クリックしてこの日の個別分析・グラフを表示">
-                  <div class="text-xs font-black text-emerald-400 group-hover:text-emerald-300 flex items-center justify-center gap-1">
-                    <span>21.22km (7:36)</span>
-                    <span class="text-[10px] text-emerald-500 group-hover:translate-x-0.5 transition-transform">→</span>
-                  </div>
-                  <div class="text-[10px] text-slate-400 mt-0.5">HR 145bpm • 02:41:21</div>
-                </a>
-                
-              </td>
-            </tr>
-            
-            <tr class="sched-row transition hover:bg-slate-900/60 opacity-80"
-                
-                data-category="kanto"
-                data-status="done"
-                data-hasrun="false">
-              
-              <!-- 日付・曜日 -->
-              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
-                <div class="flex items-center space-x-1.5">
-                  <span class="font-bold text-white">
-                    11/6 (金)
-                  </span>
-                  
-                  <span class="text-[9px] px-1 py-0.2 rounded bg-slate-800 text-slate-400">遠征先</span>
-                  
-                </div>
-              </td>
-
-              <!-- 状態 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-emerald-500/20 text-emerald-300 border-emerald-500/30">
-                  ✅ 完了
-                </span>
-              </td>
-
-              <!-- 種別 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="font-bold text-[11px] text-purple-400">
-                  ✈️ 遠征・移動
-                </span>
-              </td>
-
-              <!-- メニュー・内容 -->
-              <td class="py-3 px-3 min-w-[200px]">
-                <div class="font-bold text-white tracking-tight text-xs">遠征・移動（完全アクティブレスト）</div>
-                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">ラン完全オフ・日常歩行のみ</div>
-              </td>
-
-              <!-- 設定ペース / 心拍 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                <div class="text-emerald-400 font-bold">-</div>
-                <div class="text-[10px] text-slate-400">-</div>
-              </td>
-
-              <!-- 目的・ポイント -->
-              <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
-                LSDの疲労を超回復へ導く完全オフ
-              </td>
-
-              <!-- 実走実績 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                
-                <span class="text-slate-600 text-center block">-</span>
-                
-              </td>
-            </tr>
-            
-            <tr class="sched-row transition hover:bg-slate-900/60 opacity-80"
-                
-                data-category="kanto"
-                data-status="done"
-                data-hasrun="false">
-              
-              <!-- 日付・曜日 -->
-              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
-                <div class="flex items-center space-x-1.5">
-                  <span class="font-bold text-amber-300 font-semibold">
-                    11/7 (土)
-                  </span>
-                  
-                  <span class="text-[9px] px-1 py-0.2 rounded bg-slate-800 text-slate-400">遠征先</span>
-                  
-                </div>
-              </td>
-
-              <!-- 状態 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-emerald-500/20 text-emerald-300 border-emerald-500/30">
-                  ✅ 完了
-                </span>
-              </td>
-
-              <!-- 種別 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="font-bold text-[11px] text-purple-400">
-                  ✈️ 遠征・移動
-                </span>
-              </td>
-
-              <!-- メニュー・内容 -->
-              <td class="py-3 px-3 min-w-[200px]">
-                <div class="font-bold text-white tracking-tight text-xs">遠征滞在（完全アクティブレスト）</div>
-                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">ラン完全オフ・休養</div>
-              </td>
-
-              <!-- 設定ペース / 心拍 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                <div class="text-emerald-400 font-bold">-</div>
-                <div class="text-[10px] text-slate-400">-</div>
-              </td>
-
-              <!-- 目的・ポイント -->
-              <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
-                リフレッシュ・完全休養
-              </td>
-
-              <!-- 実走実績 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                
-                <span class="text-slate-600 text-center block">-</span>
-                
-              </td>
-            </tr>
-            
-            <tr class="sched-row transition hover:bg-slate-900/60 opacity-80"
-                
-                data-category="kanto"
-                data-status="done"
-                data-hasrun="false">
-              
-              <!-- 日付・曜日 -->
-              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
-                <div class="flex items-center space-x-1.5">
-                  <span class="font-bold text-amber-300 font-semibold">
-                    11/8 (日)
-                  </span>
-                  
-                  <span class="text-[9px] px-1 py-0.2 rounded bg-slate-800 text-slate-400">移動日</span>
-                  
-                </div>
-              </td>
-
-              <!-- 状態 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-emerald-500/20 text-emerald-300 border-emerald-500/30">
-                  ✅ 完了
-                </span>
-              </td>
-
-              <!-- 種別 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="font-bold text-[11px] text-purple-400">
-                  ✈️ 遠征・移動
-                </span>
-              </td>
-
-              <!-- メニュー・内容 -->
-              <td class="py-3 px-3 min-w-[200px]">
-                <div class="font-bold text-white tracking-tight text-xs">移動日（完全アクティブレスト）</div>
-                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">移動・完全休養</div>
-              </td>
-
-              <!-- 設定ペース / 心拍 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                <div class="text-emerald-400 font-bold">-</div>
-                <div class="text-[10px] text-slate-400">-</div>
-              </td>
-
-              <!-- 目的・ポイント -->
-              <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
-                翌週の最重要強化週に向けてエネルギーを完全充填
-              </td>
-
-              <!-- 実走実績 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                
-                <span class="text-slate-600 text-center block">-</span>
-                
-              </td>
-            </tr>
-            
-            <tr class="sched-row transition hover:bg-slate-900/60 "
-                
-                data-category="rest"
-                data-status="done"
-                data-hasrun="false">
-              
-              <!-- 日付・曜日 -->
-              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
-                <div class="flex items-center space-x-1.5">
-                  <span class="font-bold text-white">
-                    11/9 (月)
-                  </span>
-                  
-                </div>
-              </td>
-
-              <!-- 状態 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-emerald-500/20 text-emerald-300 border-emerald-500/30">
-                  ✅ 完了
-                </span>
-              </td>
-
-              <!-- 種別 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="font-bold text-[11px] text-slate-400">
-                  🛌 完全休養
-                </span>
-              </td>
-
-              <!-- メニュー・内容 -->
-              <td class="py-3 px-3 min-w-[200px]">
-                <div class="font-bold text-white tracking-tight text-xs">完全休養</div>
-                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">ストレッチ・睡眠</div>
-              </td>
-
-              <!-- 設定ペース / 心拍 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                <div class="text-emerald-400 font-bold">-</div>
-                <div class="text-[10px] text-slate-400">-</div>
-              </td>
-
-              <!-- 目的・ポイント -->
-              <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
-                最重要週の立ち上げ準備
-              </td>
-
-              <!-- 実走実績 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                
-                <span class="text-slate-600 text-center block">-</span>
-                
-              </td>
-            </tr>
-            
-            <tr class="sched-row transition hover:bg-slate-900/60 "
-                
-                data-category="point"
-                data-status="done"
-                data-hasrun="true">
-              
-              <!-- 日付・曜日 -->
-              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
-                <div class="flex items-center space-x-1.5">
-                  <span class="font-bold text-white">
-                    11/10 (火)
-                  </span>
-                  
-                </div>
-              </td>
-
-              <!-- 状態 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-emerald-500/20 text-emerald-300 border-emerald-500/30">
-                  ✅ 完了
-                </span>
-              </td>
-
-              <!-- 種別 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="font-bold text-[11px] text-amber-400">
-                  🔥 ポイント走
-                </span>
-              </td>
-
-              <!-- メニュー・内容 -->
-              <td class="py-3 px-3 min-w-[200px]">
-                <div class="font-bold text-white tracking-tight text-xs">【完了】🔥 1km交代走×3本（疾走 4:38 ➔ 4:29 ➔ 4:20/km 圧倒的爆発力！👑）</div>
-                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">3kmアップ (6:00➔5:40➔5:35) ➔ 1km疾走(4:38/4:29/4:20) ⇄ つなぎ(5:48/5:50/5:39) ➔ 10km全体53:25 (5:20/km) HR167</div>
-              </td>
-
-              <!-- 設定ペース / 心拍 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                <div class="text-emerald-400 font-bold">疾走 4:55〜5:05/km / つなぎ 6:30〜7:00/km</div>
-                <div class="text-[10px] text-slate-400">疾走時 HR 175〜182 bpm / つなぎ時 HR 145〜155 bpm</div>
-              </td>
-
-              <!-- 目的・ポイント -->
-              <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
-                想定4:55を大幅粉砕し最速4:20/km！動的目標【レベルA：絶好調】を達成し、ヨロンサブ1:55＆10km48〜49分台が完全視野へ！
-              </td>
-
-              <!-- 実走実績 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                
-                <a href="index.html?act=58#activity" class="block bg-slate-900 border border-emerald-500/40 hover:border-emerald-400 hover:bg-emerald-950/30 rounded-xl p-2 text-center shadow-inner transition group" title="クリックしてこの日の個別分析・グラフを表示">
-                  <div class="text-xs font-black text-emerald-400 group-hover:text-emerald-300 flex items-center justify-center gap-1">
-                    <span>10.01km (5:20)</span>
-                    <span class="text-[10px] text-emerald-500 group-hover:translate-x-0.5 transition-transform">→</span>
-                  </div>
-                  <div class="text-[10px] text-slate-400 mt-0.5">HR 167bpm • 00:53:25</div>
-                </a>
-                
-              </td>
-            </tr>
-            
-            <tr class="sched-row transition hover:bg-slate-900/60 "
-                
-                data-category="rest"
-                data-status="done"
-                data-hasrun="false">
-              
-              <!-- 日付・曜日 -->
-              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
-                <div class="flex items-center space-x-1.5">
-                  <span class="font-bold text-white">
-                    11/11 (水)
-                  </span>
-                  
-                </div>
-              </td>
-
-              <!-- 状態 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-emerald-500/20 text-emerald-300 border-emerald-500/30">
-                  ✅ 完了
-                </span>
-              </td>
-
-              <!-- 種別 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="font-bold text-[11px] text-slate-400">
-                  🛌 完全休養
-                </span>
-              </td>
-
-              <!-- メニュー・内容 -->
-              <td class="py-3 px-3 min-w-[200px]">
-                <div class="font-bold text-white tracking-tight text-xs">完全休養 または リカバリースイム</div>
-                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">プール 800〜1,000m（任意）</div>
-              </td>
-
-              <!-- 設定ペース / 心拍 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                <div class="text-emerald-400 font-bold">-</div>
-                <div class="text-[10px] text-slate-400">-</div>
-              </td>
-
-              <!-- 目的・ポイント -->
-              <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
-                交代走で使った速筋と心肺の完全超回復
-              </td>
-
-              <!-- 実走実績 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                
-                <span class="text-slate-600 text-center block">-</span>
-                
-              </td>
-            </tr>
-            
-            <tr class="sched-row transition hover:bg-slate-900/60 "
-                
-                data-category="easy"
-                data-status="done"
-                data-hasrun="true">
-              
-              <!-- 日付・曜日 -->
-              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
-                <div class="flex items-center space-x-1.5">
-                  <span class="font-bold text-white">
-                    11/12 (木)
-                  </span>
-                  
-                </div>
-              </td>
-
-              <!-- 状態 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-emerald-500/20 text-emerald-300 border-emerald-500/30">
-                  ✅ 完了
-                </span>
-              </td>
-
-              <!-- 種別 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="font-bold text-[11px] text-sky-400">
-                  🌱 ジョグ・調整
-                </span>
-              </td>
-
-              <!-- メニュー・内容 -->
-              <td class="py-3 px-3 min-w-[200px]">
-                <div class="font-bold text-white tracking-tight text-xs">有酸素イージージョグ 5〜6km ＋ 流し2本</div>
-                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">夕方出走 ➔ 6:30〜7:00/km ➔ 流し100m×2本</div>
-              </td>
-
-              <!-- 設定ペース / 心拍 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                <div class="text-emerald-400 font-bold">6:30〜7:00/km</div>
-                <div class="text-[10px] text-slate-400">心拍 130〜142 bpm (Zone 1〜2)</div>
-              </td>
-
-              <!-- 目的・ポイント -->
-              <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
-                日曜の実戦Mペース走に向けた脚のほぐし・疲労抜き
-              </td>
-
-              <!-- 実走実績 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                
-                <a href="index.html?act=59#activity" class="block bg-slate-900 border border-emerald-500/40 hover:border-emerald-400 hover:bg-emerald-950/30 rounded-xl p-2 text-center shadow-inner transition group" title="クリックしてこの日の個別分析・グラフを表示">
-                  <div class="text-xs font-black text-emerald-400 group-hover:text-emerald-300 flex items-center justify-center gap-1">
-                    <span>6.35km (7:05)</span>
-                    <span class="text-[10px] text-emerald-500 group-hover:translate-x-0.5 transition-transform">→</span>
-                  </div>
-                  <div class="text-[10px] text-slate-400 mt-0.5">HR 144bpm • 00:44:58</div>
-                </a>
-                
-              </td>
-            </tr>
-            
-            <tr class="sched-row transition hover:bg-slate-900/60 opacity-80"
-                
-                data-category="kanto"
-                data-status="done"
-                data-hasrun="false">
-              
-              <!-- 日付・曜日 -->
-              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
-                <div class="flex items-center space-x-1.5">
-                  <span class="font-bold text-white">
-                    11/13 (金)
-                  </span>
-                  
-                  <span class="text-[9px] px-1 py-0.2 rounded bg-slate-800 text-slate-400">移動日</span>
-                  
-                </div>
-              </td>
-
-              <!-- 状態 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-emerald-500/20 text-emerald-300 border-emerald-500/30">
-                  ✅ 完了
-                </span>
-              </td>
-
-              <!-- 種別 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="font-bold text-[11px] text-purple-400">
-                  ✈️ 遠征・移動
-                </span>
-              </td>
-
-              <!-- メニュー・内容 -->
-              <td class="py-3 px-3 min-w-[200px]">
-                <div class="font-bold text-white tracking-tight text-xs">移動日（完全アクティブレスト）</div>
-                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">東京日帰り出社・ラン完全オフ</div>
-              </td>
-
-              <!-- 設定ペース / 心拍 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                <div class="text-emerald-400 font-bold">-</div>
-                <div class="text-[10px] text-slate-400">-</div>
-              </td>
-
-              <!-- 目的・ポイント -->
-              <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
-                移動のみ。脚を使わず温存
-              </td>
-
-              <!-- 実走実績 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                
-                <span class="text-slate-600 text-center block">-</span>
-                
-              </td>
-            </tr>
-            
-            <tr class="sched-row transition hover:bg-slate-900/60 "
-                
-                data-category="rest"
-                data-status="done"
-                data-hasrun="false">
-              
-              <!-- 日付・曜日 -->
-              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
-                <div class="flex items-center space-x-1.5">
-                  <span class="font-bold text-amber-300 font-semibold">
-                    11/14 (土)
-                  </span>
-                  
-                </div>
-              </td>
-
-              <!-- 状態 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-emerald-500/20 text-emerald-300 border-emerald-500/30">
-                  ✅ 完了
-                </span>
-              </td>
-
-              <!-- 種別 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="font-bold text-[11px] text-slate-400">
-                  🛌 完全休養
-                </span>
-              </td>
-
-              <!-- メニュー・内容 -->
-              <td class="py-3 px-3 min-w-[200px]">
-                <div class="font-bold text-white tracking-tight text-xs">完全休養</div>
-                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">炭水化物・水分補給、早め就寝</div>
-              </td>
-
-              <!-- 設定ペース / 心拍 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                <div class="text-emerald-400 font-bold">-</div>
-                <div class="text-[10px] text-slate-400">-</div>
-              </td>
-
-              <!-- 目的・ポイント -->
-              <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
-                翌日の実戦Mペース走に向けたグリコーゲン満タン化
-              </td>
-
-              <!-- 実走実績 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                
-                <span class="text-slate-600 text-center block">-</span>
-                
-              </td>
-            </tr>
-            
-            <tr class="sched-row transition hover:bg-slate-900/60 "
-                
-                data-category="rest"
-                data-status="done"
-                data-hasrun="false">
-              
-              <!-- 日付・曜日 -->
-              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
-                <div class="flex items-center space-x-1.5">
-                  <span class="font-bold text-amber-300 font-semibold">
-                    11/15 (日)
-                  </span>
-                  
-                </div>
-              </td>
-
-              <!-- 状態 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-emerald-500/20 text-emerald-300 border-emerald-500/30">
-                  ✅ 完了
-                </span>
-              </td>
-
-              <!-- 種別 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="font-bold text-[11px] text-slate-400">
-                  🛌 完全休養
-                </span>
-              </td>
-
-              <!-- メニュー・内容 -->
-              <td class="py-3 px-3 min-w-[200px]">
-                <div class="font-bold text-white tracking-tight text-xs">完全休養（脚の張り・違和感ケアのため翌日へ延期）</div>
-                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">湯船で温めて血流促進・無理せず回復優先</div>
-              </td>
-
-              <!-- 設定ペース / 心拍 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                <div class="text-emerald-400 font-bold">-</div>
-                <div class="text-[10px] text-slate-400">-</div>
-              </td>
-
-              <!-- 目的・ポイント -->
-              <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
-                脚の違和感・張りを抜いて故障リスクをゼロにする勇気ある延期
-              </td>
-
-              <!-- 実走実績 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                
-                <span class="text-slate-600 text-center block">-</span>
-                
-              </td>
-            </tr>
-            
-            <tr class="sched-row transition hover:bg-slate-900/60 "
-                
-                data-category="long"
-                data-status="done"
-                data-hasrun="true">
-              
-              <!-- 日付・曜日 -->
-              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
-                <div class="flex items-center space-x-1.5">
-                  <span class="font-bold text-white">
-                    11/16 (月)
-                  </span>
-                  
-                </div>
-              </td>
-
-              <!-- 状態 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-emerald-500/20 text-emerald-300 border-emerald-500/30">
-                  ✅ 完了
-                </span>
-              </td>
-
-              <!-- 種別 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="font-bold text-[11px] text-emerald-400">
-                  🌟 ロングLSD
-                </span>
-              </td>
-
-              <!-- メニュー・内容 -->
-              <td class="py-3 px-3 min-w-[200px]">
-                <div class="font-bold text-white tracking-tight text-xs">【完了】15.01km Mペース持続走（4〜14km平均 5:58/km・15km安全切り上げ）</div>
-                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">3kmアップ (6:18/km) ➔ 11km Mペース巡航 (5:58/km・HR163) ➔ ラスト1km流し (5:13/km)</div>
-              </td>
-
-              <!-- 設定ペース / 心拍 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                <div class="text-emerald-400 font-bold">6:00〜6:05/km</div>
-                <div class="text-[10px] text-slate-400">150〜156 bpm (実測163bpm)</div>
-              </td>
-
-              <!-- 目的・ポイント -->
-              <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
-                11km連続で5:58/kmのMペースを安定巡航。13kmでの右膝上違和感を見て15kmで賢明に切り上げ
-              </td>
-
-              <!-- 実走実績 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                
-                <a href="index.html?act=60#activity" class="block bg-slate-900 border border-emerald-500/40 hover:border-emerald-400 hover:bg-emerald-950/30 rounded-xl p-2 text-center shadow-inner transition group" title="クリックしてこの日の個別分析・グラフを表示">
-                  <div class="text-xs font-black text-emerald-400 group-hover:text-emerald-300 flex items-center justify-center gap-1">
-                    <span>15.01km (5:59)</span>
-                    <span class="text-[10px] text-emerald-500 group-hover:translate-x-0.5 transition-transform">→</span>
-                  </div>
-                  <div class="text-[10px] text-slate-400 mt-0.5">HR 159bpm • 01:29:46</div>
-                </a>
-                
-              </td>
-            </tr>
-            
-            <tr class="sched-row transition hover:bg-slate-900/60 "
-                
-                data-category="rest"
-                data-status="done"
-                data-hasrun="false">
-              
-              <!-- 日付・曜日 -->
-              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
-                <div class="flex items-center space-x-1.5">
-                  <span class="font-bold text-white">
-                    11/17 (火)
-                  </span>
-                  
-                </div>
-              </td>
-
-              <!-- 状態 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-emerald-500/20 text-emerald-300 border-emerald-500/30">
-                  ✅ 完了
-                </span>
-              </td>
-
-              <!-- 種別 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="font-bold text-[11px] text-slate-400">
-                  🛌 完全休養
-                </span>
-              </td>
-
-              <!-- メニュー・内容 -->
-              <td class="py-3 px-3 min-w-[200px]">
-                <div class="font-bold text-white tracking-tight text-xs">完全休養（超回復＆雨天休養）</div>
-                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">Mペース走の筋損傷修復・右膝上アイシング</div>
-              </td>
-
-              <!-- 設定ペース / 心拍 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                <div class="text-emerald-400 font-bold">-</div>
-                <div class="text-[10px] text-slate-400">-</div>
-              </td>
-
-              <!-- 目的・ポイント -->
-              <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
-                超回復・雨天休養
-              </td>
-
-              <!-- 実走実績 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                
-                <span class="text-slate-600 text-center block">-</span>
-                
-              </td>
-            </tr>
-            
-            <tr class="sched-row transition hover:bg-slate-900/60 "
-                
-                data-category="rest"
-                data-status="done"
-                data-hasrun="false">
-              
-              <!-- 日付・曜日 -->
-              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
-                <div class="flex items-center space-x-1.5">
-                  <span class="font-bold text-white">
-                    11/18 (水)
-                  </span>
-                  
-                </div>
-              </td>
-
-              <!-- 状態 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-emerald-500/20 text-emerald-300 border-emerald-500/30">
-                  ✅ 完了
-                </span>
-              </td>
-
-              <!-- 種別 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="font-bold text-[11px] text-slate-400">
-                  🛌 完全休養
-                </span>
-              </td>
-
-              <!-- メニュー・内容 -->
-              <td class="py-3 px-3 min-w-[200px]">
-                <div class="font-bold text-white tracking-tight text-xs">完全休養（雨天＆右膝上ケア）</div>
-                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">夜間の雨天・北風強風予報と右膝の回復を優先し完全休養</div>
-              </td>
-
-              <!-- 設定ペース / 心拍 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                <div class="text-emerald-400 font-bold">-</div>
-                <div class="text-[10px] text-slate-400">-</div>
-              </td>
-
-              <!-- 目的・ポイント -->
-              <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
-                月曜15km走から72時間の完全回復を確保し、木曜のサブ2巡航ペース走へ万全の脚を作る
-              </td>
-
-              <!-- 実走実績 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                
-                <span class="text-slate-600 text-center block">-</span>
-                
-              </td>
-            </tr>
-            
-            <tr class="sched-row transition hover:bg-slate-900/60 "
-                
-                data-category="point"
-                data-status="done"
-                data-hasrun="true">
-              
-              <!-- 日付・曜日 -->
-              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
-                <div class="flex items-center space-x-1.5">
-                  <span class="font-bold text-white">
-                    11/19 (木)
-                  </span>
-                  
-                </div>
-              </td>
-
-              <!-- 状態 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-emerald-500/20 text-emerald-300 border-emerald-500/30">
-                  ✅ 完了
-                </span>
-              </td>
-
-              <!-- 種別 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="font-bold text-[11px] text-amber-400">
-                  🔥 ポイント走
-                </span>
-              </td>
-
-              <!-- メニュー・内容 -->
-              <td class="py-3 px-3 min-w-[200px]">
-                <div class="font-bold text-white tracking-tight text-xs">【完了】6.02km ビルドアップ走（5:28/km・HR167・膝ケア切り上げ）</div>
-                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">6:06→5:42→5:38→5:14→4:40/km（HR180・Max185）→5:26/km。右膝違和感を見て6.02kmで安全切り上げ</div>
-              </td>
-
-              <!-- 設定ペース / 心拍 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                <div class="text-emerald-400 font-bold">6:20 ➔ 5:35〜5:40/km</div>
-                <div class="text-[10px] text-slate-400">実測 167 / Max 185 bpm</div>
-              </td>
-
-              <!-- 目的・ポイント -->
-              <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
-                短時間で4:40/kmのスピード刺激を入れつつ、右膝上の違和感悪化を防ぐため6kmで賢明に切り上げ
-              </td>
-
-              <!-- 実走実績 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                
-                <a href="index.html?act=61#activity" class="block bg-slate-900 border border-emerald-500/40 hover:border-emerald-400 hover:bg-emerald-950/30 rounded-xl p-2 text-center shadow-inner transition group" title="クリックしてこの日の個別分析・グラフを表示">
-                  <div class="text-xs font-black text-emerald-400 group-hover:text-emerald-300 flex items-center justify-center gap-1">
-                    <span>6.02km (5:28)</span>
-                    <span class="text-[10px] text-emerald-500 group-hover:translate-x-0.5 transition-transform">→</span>
-                  </div>
-                  <div class="text-[10px] text-slate-400 mt-0.5">HR 167bpm • 00:32:54</div>
-                </a>
-                
-              </td>
-            </tr>
-            
-            <tr class="sched-row transition hover:bg-slate-900/60 opacity-80"
-                
-                data-category="kanto"
-                data-status="done"
-                data-hasrun="false">
-              
-              <!-- 日付・曜日 -->
-              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
-                <div class="flex items-center space-x-1.5">
-                  <span class="font-bold text-white">
-                    11/20 (金)
-                  </span>
-                  
-                  <span class="text-[9px] px-1 py-0.2 rounded bg-slate-800 text-slate-400">遠征先</span>
-                  
-                </div>
-              </td>
-
-              <!-- 状態 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-emerald-500/20 text-emerald-300 border-emerald-500/30">
-                  ✅ 完了
-                </span>
-              </td>
-
-              <!-- 種別 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="font-bold text-[11px] text-purple-400">
-                  ✈️ 遠征・移動
-                </span>
-              </td>
-
-              <!-- メニュー・内容 -->
-              <td class="py-3 px-3 min-w-[200px]">
-                <div class="font-bold text-white tracking-tight text-xs">遠征・移動（完全アクティブレスト）</div>
-                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">ラン完全オフ・日常歩行のみ</div>
-              </td>
-
-              <!-- 設定ペース / 心拍 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                <div class="text-emerald-400 font-bold">-</div>
-                <div class="text-[10px] text-slate-400">-</div>
-              </td>
-
-              <!-- 目的・ポイント -->
-              <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
-                完全休養（48時間超回復）
-              </td>
-
-              <!-- 実走実績 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                
-                <span class="text-slate-600 text-center block">-</span>
-                
-              </td>
-            </tr>
-            
-            <tr class="sched-row transition hover:bg-slate-900/60 opacity-80"
-                
-                data-category="kanto"
-                data-status="done"
-                data-hasrun="false">
-              
-              <!-- 日付・曜日 -->
-              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
-                <div class="flex items-center space-x-1.5">
-                  <span class="font-bold text-amber-300 font-semibold">
-                    11/21 (土)
-                  </span>
-                  
-                  <span class="text-[9px] px-1 py-0.2 rounded bg-slate-800 text-slate-400">移動日</span>
-                  
-                </div>
-              </td>
-
-              <!-- 状態 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-emerald-500/20 text-emerald-300 border-emerald-500/30">
-                  ✅ 完了
-                </span>
-              </td>
-
-              <!-- 種別 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="font-bold text-[11px] text-purple-400">
-                  ✈️ 遠征・移動
-                </span>
-              </td>
-
-              <!-- メニュー・内容 -->
-              <td class="py-3 px-3 min-w-[200px]">
-                <div class="font-bold text-white tracking-tight text-xs">移動日（完全アクティブレスト）</div>
-                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">移動・完全休養</div>
-              </td>
-
-              <!-- 設定ペース / 心拍 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                <div class="text-emerald-400 font-bold">-</div>
-                <div class="text-[10px] text-slate-400">-</div>
-              </td>
-
-              <!-- 目的・ポイント -->
-              <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
-                移動・休養（48時間超回復完了）
-              </td>
-
-              <!-- 実走実績 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                
-                <span class="text-slate-600 text-center block">-</span>
-                
-              </td>
-            </tr>
-            
-            <tr class="sched-row transition hover:bg-slate-900/60 "
-                
-                data-category="rest"
-                data-status="done"
-                data-hasrun="false">
-              
-              <!-- 日付・曜日 -->
-              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
-                <div class="flex items-center space-x-1.5">
-                  <span class="font-bold text-amber-300 font-semibold">
-                    11/22 (日)
-                  </span>
-                  
-                </div>
-              </td>
-
-              <!-- 状態 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-emerald-500/20 text-emerald-300 border-emerald-500/30">
-                  ✅ 完了
-                </span>
-              </td>
-
-              <!-- 種別 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="font-bold text-[11px] text-slate-400">
-                  🛌 完全休養
-                </span>
-              </td>
-
-              <!-- メニュー・内容 -->
-              <td class="py-3 px-3 min-w-[200px]">
-                <div class="font-bold text-white tracking-tight text-xs">完全休養（予定変更・超回復延長）</div>
-                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">前日までの48時間オフに加え、右膝の回復と体調調整を優先してランオフ</div>
-              </td>
-
-              <!-- 設定ペース / 心拍 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                <div class="text-emerald-400 font-bold">-</div>
-                <div class="text-[10px] text-slate-400">-</div>
-              </td>
-
-              <!-- 目的・ポイント -->
-              <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
-                木曜6km走から約86時間の完全回復を確保し、翌祝日のドレスリハーサル走へ繋ぐ
-              </td>
-
-              <!-- 実走実績 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                
-                <span class="text-slate-600 text-center block">-</span>
-                
-              </td>
-            </tr>
-            
-            <tr class="sched-row transition hover:bg-slate-900/60 "
-                
-                data-category="point"
-                data-status="done"
-                data-hasrun="true">
-              
-              <!-- 日付・曜日 -->
-              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
-                <div class="flex items-center space-x-1.5">
-                  <span class="font-bold text-white">
-                    11/23 (月)
-                  </span>
-                  
-                </div>
-              </td>
-
-              <!-- 状態 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-emerald-500/20 text-emerald-300 border-emerald-500/30">
-                  ✅ 完了
-                </span>
-              </td>
-
-              <!-- 種別 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="font-bold text-[11px] text-amber-400">
-                  🔥 ポイント走
-                </span>
-              </td>
-
-              <!-- メニュー・内容 -->
-              <td class="py-3 px-3 min-w-[200px]">
-                <div class="font-bold text-white tracking-tight text-xs">【完了】🔥 10.01km サブ2ドレスリハーサル走（5:32/km・4〜9km 5:27/km）</div>
-                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">1〜3km 5:54/km（HR154） ➔ 4〜9km 5:27/km（HR168） ➔ 10km目 4:52/km（HR177/Max181）。右膝無傷で完遂</div>
-              </td>
-
-              <!-- 設定ペース / 心拍 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                <div class="text-emerald-400 font-bold">6:20 ➔ 5:35〜5:40/km</div>
-                <div class="text-[10px] text-slate-400">実測 165 / Max 181 bpm</div>
-              </td>
-
-              <!-- 目的・ポイント -->
-              <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
-                目標ペースを上回る5:27/km巡航をHR168で押し切り、ヨロンサブ2への仕上がりを完全証明
-              </td>
-
-              <!-- 実走実績 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                
-                <a href="index.html?act=62#activity" class="block bg-slate-900 border border-emerald-500/40 hover:border-emerald-400 hover:bg-emerald-950/30 rounded-xl p-2 text-center shadow-inner transition group" title="クリックしてこの日の個別分析・グラフを表示">
-                  <div class="text-xs font-black text-emerald-400 group-hover:text-emerald-300 flex items-center justify-center gap-1">
-                    <span>10.01km (5:32)</span>
-                    <span class="text-[10px] text-emerald-500 group-hover:translate-x-0.5 transition-transform">→</span>
-                  </div>
-                  <div class="text-[10px] text-slate-400 mt-0.5">HR 165bpm • 00:55:23</div>
-                </a>
-                
-              </td>
-            </tr>
-            
-            <tr class="sched-row transition hover:bg-slate-900/60 "
-                
-                data-category="rest"
-                data-status="done"
-                data-hasrun="false">
-              
-              <!-- 日付・曜日 -->
-              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
-                <div class="flex items-center space-x-1.5">
-                  <span class="font-bold text-white">
-                    11/24 (火)
-                  </span>
-                  
-                </div>
-              </td>
-
-              <!-- 状態 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-emerald-500/20 text-emerald-300 border-emerald-500/30">
-                  ✅ 完了
-                </span>
-              </td>
-
-              <!-- 種別 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="font-bold text-[11px] text-slate-400">
-                  🛌 完全休養
-                </span>
-              </td>
-
-              <!-- メニュー・内容 -->
-              <td class="py-3 px-3 min-w-[200px]">
-                <div class="font-bold text-white tracking-tight text-xs">完全休養（雷雨・強風予報回避 ＆ 超回復）</div>
-                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">降水確率60〜70%・雷＆北風強風予報のため休養優先。前日10km走の疲労抜き</div>
-              </td>
-
-              <!-- 設定ペース / 心拍 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                <div class="text-emerald-400 font-bold">-</div>
-                <div class="text-[10px] text-slate-400">-</div>
-              </td>
-
-              <!-- 目的・ポイント -->
-              <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
-                テーパリング期の雨風リスク回避・深部疲労の抜去
-              </td>
-
-              <!-- 実走実績 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                
-                <span class="text-slate-600 text-center block">-</span>
-                
-              </td>
-            </tr>
-            
-            <tr class="sched-row transition hover:bg-slate-900/60 "
-                
-                data-category="easy"
-                data-status="done"
-                data-hasrun="false">
-              
-              <!-- 日付・曜日 -->
-              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
-                <div class="flex items-center space-x-1.5">
-                  <span class="font-bold text-white">
-                    11/25 (水)
-                  </span>
-                  
-                </div>
-              </td>
-
-              <!-- 状態 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-emerald-500/20 text-emerald-300 border-emerald-500/30">
-                  ✅ 完了
-                </span>
-              </td>
-
-              <!-- 種別 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="font-bold text-[11px] text-sky-400">
-                  🌱 ジョグ・調整
-                </span>
-              </td>
-
-              <!-- メニュー・内容 -->
-              <td class="py-3 px-3 min-w-[200px]">
-                <div class="font-bold text-white tracking-tight text-xs">【完了】🏊‍♂️ プールリカバリー 合計約750m（着地衝撃ゼロ調整）</div>
-                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">アップ3種目各50m ➔ クロール500m ➔ クールダウン約100m。ランは休養して疲労抜きに専念</div>
-              </td>
-
-              <!-- 設定ペース / 心拍 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                <div class="text-emerald-400 font-bold">リカバリー強度</div>
-                <div class="text-[10px] text-slate-400">Zone 1〜2</div>
-              </td>
-
-              <!-- 目的・ポイント -->
-              <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
-                23日10km走で刺激は完了済み。着地衝撃ゼロのゆったり水泳で血流促進・最終調整を完了
-              </td>
-
-              <!-- 実走実績 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                
-                <span class="text-slate-600 text-center block">-</span>
-                
-              </td>
-            </tr>
             
             <tr class="sched-row transition hover:bg-slate-900/60 "
                 
@@ -9011,6 +7232,611 @@
               <!-- 目的・ポイント -->
               <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
                 12/9受診 ➔ 1月中旬〜月末のジョグ復帰 ➔ 10kmサブ50・来季フルリベンジへ！
+              </td>
+
+              <!-- 実走実績 -->
+              <td class="py-3 px-3 font-mono whitespace-nowrap">
+                
+                <span class="text-slate-600 text-center block">-</span>
+                
+              </td>
+            </tr>
+            
+            <tr class="sched-row transition hover:bg-slate-900/60 "
+                
+                data-category="rest"
+                data-status="upcoming"
+                data-hasrun="false">
+              
+              <!-- 日付・曜日 -->
+              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
+                <div class="flex items-center space-x-1.5">
+                  <span class="font-bold text-white">
+                    12/7 (月)
+                  </span>
+                  
+                </div>
+              </td>
+
+              <!-- 状態 -->
+              <td class="py-3 px-2 whitespace-nowrap">
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-slate-800 text-slate-300 border-slate-700">
+                  🌱 予定
+                </span>
+              </td>
+
+              <!-- 種別 -->
+              <td class="py-3 px-2 whitespace-nowrap">
+                <span class="font-bold text-[11px] text-slate-400">
+                  🛌 完全休養
+                </span>
+              </td>
+
+              <!-- メニュー・内容 -->
+              <td class="py-3 px-3 min-w-[200px]">
+                <div class="font-bold text-white tracking-tight text-xs">完全休養（鎖骨保存療法・受傷2週目入り）</div>
+                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">バンド固定維持・軟性仮骨の形成期（重いもの・肩上げ厳禁）</div>
+              </td>
+
+              <!-- 設定ペース / 心拍 -->
+              <td class="py-3 px-3 font-mono whitespace-nowrap">
+                <div class="text-emerald-400 font-bold">-</div>
+                <div class="text-[10px] text-slate-400">-</div>
+              </td>
+
+              <!-- 目的・ポイント -->
+              <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
+                ズレ悪化防止と骨癒合の加速（タンパク質・カルシウム・睡眠優先）
+              </td>
+
+              <!-- 実走実績 -->
+              <td class="py-3 px-3 font-mono whitespace-nowrap">
+                
+                <span class="text-slate-600 text-center block">-</span>
+                
+              </td>
+            </tr>
+            
+            <tr class="sched-row transition hover:bg-slate-900/60 "
+                
+                data-category="rest"
+                data-status="upcoming"
+                data-hasrun="false">
+              
+              <!-- 日付・曜日 -->
+              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
+                <div class="flex items-center space-x-1.5">
+                  <span class="font-bold text-white">
+                    12/8 (火)
+                  </span>
+                  
+                </div>
+              </td>
+
+              <!-- 状態 -->
+              <td class="py-3 px-2 whitespace-nowrap">
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-slate-800 text-slate-300 border-slate-700">
+                  🌱 予定
+                </span>
+              </td>
+
+              <!-- 種別 -->
+              <td class="py-3 px-2 whitespace-nowrap">
+                <span class="font-bold text-[11px] text-slate-400">
+                  🛌 完全休養
+                </span>
+              </td>
+
+              <!-- メニュー・内容 -->
+              <td class="py-3 px-3 min-w-[200px]">
+                <div class="font-bold text-white tracking-tight text-xs">完全休養（鎖骨安静・受診前日）</div>
+                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">バンドの張り確認・質問メモ準備（固定バイクや生活動作の解禁目安）</div>
+              </td>
+
+              <!-- 設定ペース / 心拍 -->
+              <td class="py-3 px-3 font-mono whitespace-nowrap">
+                <div class="text-emerald-400 font-bold">-</div>
+                <div class="text-[10px] text-slate-400">-</div>
+              </td>
+
+              <!-- 目的・ポイント -->
+              <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
+                翌日のレントゲン経過確認に向けた安静維持
+              </td>
+
+              <!-- 実走実績 -->
+              <td class="py-3 px-3 font-mono whitespace-nowrap">
+                
+                <span class="text-slate-600 text-center block">-</span>
+                
+              </td>
+            </tr>
+            
+            <tr class="sched-row transition hover:bg-slate-900/60 "
+                
+                data-category="rest"
+                data-status="upcoming"
+                data-hasrun="false">
+              
+              <!-- 日付・曜日 -->
+              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
+                <div class="flex items-center space-x-1.5">
+                  <span class="font-bold text-white">
+                    12/9 (水)
+                  </span>
+                  
+                </div>
+              </td>
+
+              <!-- 状態 -->
+              <td class="py-3 px-2 whitespace-nowrap">
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-slate-800 text-slate-300 border-slate-700">
+                  🌱 予定
+                </span>
+              </td>
+
+              <!-- 種別 -->
+              <td class="py-3 px-2 whitespace-nowrap">
+                <span class="font-bold text-[11px] text-slate-400">
+                  🛌 完全休養
+                </span>
+              </td>
+
+              <!-- メニュー・内容 -->
+              <td class="py-3 px-3 min-w-[200px]">
+                <div class="font-bold text-white tracking-tight text-xs">🏥 整形外科受診（受傷10日目・レントゲン経過確認）</div>
+                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">骨のズレ有無確認・固定バイク/ウォーキング解禁目安・年末予定の可否相談</div>
+              </td>
+
+              <!-- 設定ペース / 心拍 -->
+              <td class="py-3 px-3 font-mono whitespace-nowrap">
+                <div class="text-emerald-400 font-bold">-</div>
+                <div class="text-[10px] text-slate-400">-</div>
+              </td>
+
+              <!-- 目的・ポイント -->
+              <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
+                保存療法の順調な経過確認と今後のリハビリ計画確定
+              </td>
+
+              <!-- 実走実績 -->
+              <td class="py-3 px-3 font-mono whitespace-nowrap">
+                
+                <span class="text-slate-600 text-center block">-</span>
+                
+              </td>
+            </tr>
+            
+            <tr class="sched-row transition hover:bg-slate-900/60 "
+                
+                data-category="rest"
+                data-status="upcoming"
+                data-hasrun="false">
+              
+              <!-- 日付・曜日 -->
+              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
+                <div class="flex items-center space-x-1.5">
+                  <span class="font-bold text-white">
+                    12/10 (木)
+                  </span>
+                  
+                </div>
+              </td>
+
+              <!-- 状態 -->
+              <td class="py-3 px-2 whitespace-nowrap">
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-slate-800 text-slate-300 border-slate-700">
+                  🌱 予定
+                </span>
+              </td>
+
+              <!-- 種別 -->
+              <td class="py-3 px-2 whitespace-nowrap">
+                <span class="font-bold text-[11px] text-slate-400">
+                  🛌 完全休養
+                </span>
+              </td>
+
+              <!-- メニュー・内容 -->
+              <td class="py-3 px-3 min-w-[200px]">
+                <div class="font-bold text-white tracking-tight text-xs">完全休養（バンド固定継続・軟性仮骨形成期）</div>
+                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">痛みが軽くなっても油断せず、肩を90度以上上げない・患側負荷ゼロを徹底</div>
+              </td>
+
+              <!-- 設定ペース / 心拍 -->
+              <td class="py-3 px-3 font-mono whitespace-nowrap">
+                <div class="text-emerald-400 font-bold">-</div>
+                <div class="text-[10px] text-slate-400">-</div>
+              </td>
+
+              <!-- 目的・ポイント -->
+              <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
+                形成し始めた仮骨を守り抜く（ここで守るほど早期ラン復帰へ直結）
+              </td>
+
+              <!-- 実走実績 -->
+              <td class="py-3 px-3 font-mono whitespace-nowrap">
+                
+                <span class="text-slate-600 text-center block">-</span>
+                
+              </td>
+            </tr>
+            
+            <tr class="sched-row transition hover:bg-slate-900/60 "
+                
+                data-category="rest"
+                data-status="upcoming"
+                data-hasrun="false">
+              
+              <!-- 日付・曜日 -->
+              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
+                <div class="flex items-center space-x-1.5">
+                  <span class="font-bold text-white">
+                    12/11 (金)
+                  </span>
+                  
+                </div>
+              </td>
+
+              <!-- 状態 -->
+              <td class="py-3 px-2 whitespace-nowrap">
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-slate-800 text-slate-300 border-slate-700">
+                  🌱 予定
+                </span>
+              </td>
+
+              <!-- 種別 -->
+              <td class="py-3 px-2 whitespace-nowrap">
+                <span class="font-bold text-[11px] text-slate-400">
+                  🛌 完全休養
+                </span>
+              </td>
+
+              <!-- メニュー・内容 -->
+              <td class="py-3 px-3 min-w-[200px]">
+                <div class="font-bold text-white tracking-tight text-xs">完全休養（鎖骨安静・栄養＆睡眠ケア）</div>
+                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">タンパク質・ビタミンD・カルシウム補給を継続</div>
+              </td>
+
+              <!-- 設定ペース / 心拍 -->
+              <td class="py-3 px-3 font-mono whitespace-nowrap">
+                <div class="text-emerald-400 font-bold">-</div>
+                <div class="text-[10px] text-slate-400">-</div>
+              </td>
+
+              <!-- 目的・ポイント -->
+              <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
+                骨形成サポートと体力維持
+              </td>
+
+              <!-- 実走実績 -->
+              <td class="py-3 px-3 font-mono whitespace-nowrap">
+                
+                <span class="text-slate-600 text-center block">-</span>
+                
+              </td>
+            </tr>
+            
+            <tr class="sched-row transition hover:bg-slate-900/60 "
+                
+                data-category="rest"
+                data-status="upcoming"
+                data-hasrun="false">
+              
+              <!-- 日付・曜日 -->
+              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
+                <div class="flex items-center space-x-1.5">
+                  <span class="font-bold text-amber-300 font-semibold">
+                    12/12 (土)
+                  </span>
+                  
+                </div>
+              </td>
+
+              <!-- 状態 -->
+              <td class="py-3 px-2 whitespace-nowrap">
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-slate-800 text-slate-300 border-slate-700">
+                  🌱 予定
+                </span>
+              </td>
+
+              <!-- 種別 -->
+              <td class="py-3 px-2 whitespace-nowrap">
+                <span class="font-bold text-[11px] text-slate-400">
+                  🛌 完全休養
+                </span>
+              </td>
+
+              <!-- メニュー・内容 -->
+              <td class="py-3 px-3 min-w-[200px]">
+                <div class="font-bold text-white tracking-tight text-xs">完全休養（週末リラックス・軽ストレッチ）</div>
+                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">下半身中心の軽いストレッチ・振動のない範囲で日常歩行のみ</div>
+              </td>
+
+              <!-- 設定ペース / 心拍 -->
+              <td class="py-3 px-3 font-mono whitespace-nowrap">
+                <div class="text-emerald-400 font-bold">-</div>
+                <div class="text-[10px] text-slate-400">-</div>
+              </td>
+
+              <!-- 目的・ポイント -->
+              <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
+                股関節・ハムストリングの柔軟性キープ
+              </td>
+
+              <!-- 実走実績 -->
+              <td class="py-3 px-3 font-mono whitespace-nowrap">
+                
+                <span class="text-slate-600 text-center block">-</span>
+                
+              </td>
+            </tr>
+            
+            <tr class="sched-row transition hover:bg-slate-900/60 "
+                
+                data-category="rest"
+                data-status="upcoming"
+                data-hasrun="false">
+              
+              <!-- 日付・曜日 -->
+              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
+                <div class="flex items-center space-x-1.5">
+                  <span class="font-bold text-amber-300 font-semibold">
+                    12/13 (日)
+                  </span>
+                  
+                </div>
+              </td>
+
+              <!-- 状態 -->
+              <td class="py-3 px-2 whitespace-nowrap">
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-slate-800 text-slate-300 border-slate-700">
+                  🌱 予定
+                </span>
+              </td>
+
+              <!-- 種別 -->
+              <td class="py-3 px-2 whitespace-nowrap">
+                <span class="font-bold text-[11px] text-slate-400">
+                  🛌 完全休養
+                </span>
+              </td>
+
+              <!-- メニュー・内容 -->
+              <td class="py-3 px-3 min-w-[200px]">
+                <div class="font-bold text-white tracking-tight text-xs">完全休養（受傷2週間完了・経過チェック）</div>
+                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">バンドの緩み直し・腫れ＆内出血の回復確認</div>
+              </td>
+
+              <!-- 設定ペース / 心拍 -->
+              <td class="py-3 px-3 font-mono whitespace-nowrap">
+                <div class="text-emerald-400 font-bold">-</div>
+                <div class="text-[10px] text-slate-400">-</div>
+              </td>
+
+              <!-- 目的・ポイント -->
+              <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
+                初期2週間の最重要固定フェーズを無傷でクリア
+              </td>
+
+              <!-- 実走実績 -->
+              <td class="py-3 px-3 font-mono whitespace-nowrap">
+                
+                <span class="text-slate-600 text-center block">-</span>
+                
+              </td>
+            </tr>
+            
+            <tr class="sched-row transition hover:bg-slate-900/60 "
+                
+                data-category="rest"
+                data-status="upcoming"
+                data-hasrun="false">
+              
+              <!-- 日付・曜日 -->
+              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
+                <div class="flex items-center space-x-1.5">
+                  <span class="font-bold text-white">
+                    12/14 (月)
+                  </span>
+                  
+                </div>
+              </td>
+
+              <!-- 状態 -->
+              <td class="py-3 px-2 whitespace-nowrap">
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-slate-800 text-slate-300 border-slate-700">
+                  🌱 予定
+                </span>
+              </td>
+
+              <!-- 種別 -->
+              <td class="py-3 px-2 whitespace-nowrap">
+                <span class="font-bold text-[11px] text-slate-400">
+                  🛌 完全休養
+                </span>
+              </td>
+
+              <!-- メニュー・内容 -->
+              <td class="py-3 px-3 min-w-[200px]">
+                <div class="font-bold text-white tracking-tight text-xs">休養 / 振動なし有酸素（※主治医許可時のみ固定バイク可）</div>
+                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">主治医のOKが出ている場合のみ、背もたれ付きエアロバイク20〜30分（上半身固定）</div>
+              </td>
+
+              <!-- 設定ペース / 心拍 -->
+              <td class="py-3 px-3 font-mono whitespace-nowrap">
+                <div class="text-emerald-400 font-bold">振動ゼロ・低強度</div>
+                <div class="text-[10px] text-slate-400">Zone 1〜2 (130〜145 bpm)</div>
+              </td>
+
+              <!-- 目的・ポイント -->
+              <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
+                鎖骨に一切振動を与えず心肺ベースと血流を維持
+              </td>
+
+              <!-- 実走実績 -->
+              <td class="py-3 px-3 font-mono whitespace-nowrap">
+                
+                <span class="text-slate-600 text-center block">-</span>
+                
+              </td>
+            </tr>
+            
+            <tr class="sched-row transition hover:bg-slate-900/60 "
+                
+                data-category="rest"
+                data-status="upcoming"
+                data-hasrun="false">
+              
+              <!-- 日付・曜日 -->
+              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
+                <div class="flex items-center space-x-1.5">
+                  <span class="font-bold text-white">
+                    12/15 (火)
+                  </span>
+                  
+                </div>
+              </td>
+
+              <!-- 状態 -->
+              <td class="py-3 px-2 whitespace-nowrap">
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-slate-800 text-slate-300 border-slate-700">
+                  🌱 予定
+                </span>
+              </td>
+
+              <!-- 種別 -->
+              <td class="py-3 px-2 whitespace-nowrap">
+                <span class="font-bold text-[11px] text-slate-400">
+                  🛌 完全休養
+                </span>
+              </td>
+
+              <!-- メニュー・内容 -->
+              <td class="py-3 px-3 min-w-[200px]">
+                <div class="font-bold text-white tracking-tight text-xs">完全休養（鎖骨固定継続・栄養優先）</div>
+                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">十分な睡眠と骨形成栄養の継続</div>
+              </td>
+
+              <!-- 設定ペース / 心拍 -->
+              <td class="py-3 px-3 font-mono whitespace-nowrap">
+                <div class="text-emerald-400 font-bold">-</div>
+                <div class="text-[10px] text-slate-400">-</div>
+              </td>
+
+              <!-- 目的・ポイント -->
+              <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
+                仮骨の硬化促進
+              </td>
+
+              <!-- 実走実績 -->
+              <td class="py-3 px-3 font-mono whitespace-nowrap">
+                
+                <span class="text-slate-600 text-center block">-</span>
+                
+              </td>
+            </tr>
+            
+            <tr class="sched-row transition hover:bg-slate-900/60 "
+                
+                data-category="rest"
+                data-status="upcoming"
+                data-hasrun="false">
+              
+              <!-- 日付・曜日 -->
+              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
+                <div class="flex items-center space-x-1.5">
+                  <span class="font-bold text-white">
+                    12/16 (水)
+                  </span>
+                  
+                </div>
+              </td>
+
+              <!-- 状態 -->
+              <td class="py-3 px-2 whitespace-nowrap">
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-slate-800 text-slate-300 border-slate-700">
+                  🌱 予定
+                </span>
+              </td>
+
+              <!-- 種別 -->
+              <td class="py-3 px-2 whitespace-nowrap">
+                <span class="font-bold text-[11px] text-slate-400">
+                  🛌 完全休養
+                </span>
+              </td>
+
+              <!-- メニュー・内容 -->
+              <td class="py-3 px-3 min-w-[200px]">
+                <div class="font-bold text-white tracking-tight text-xs">休養 / 振動なし有酸素（※主治医許可時のみ固定バイク可）</div>
+                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">許可がある場合のみ固定バイク20〜30分またはゆったりウォーキング</div>
+              </td>
+
+              <!-- 設定ペース / 心拍 -->
+              <td class="py-3 px-3 font-mono whitespace-nowrap">
+                <div class="text-emerald-400 font-bold">振動ゼロ・低強度</div>
+                <div class="text-[10px] text-slate-400">Zone 1〜2</div>
+              </td>
+
+              <!-- 目的・ポイント -->
+              <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
+                有酸素エンジン（VO2max 52）の低下を最小化
+              </td>
+
+              <!-- 実走実績 -->
+              <td class="py-3 px-3 font-mono whitespace-nowrap">
+                
+                <span class="text-slate-600 text-center block">-</span>
+                
+              </td>
+            </tr>
+            
+            <tr class="sched-row transition hover:bg-slate-900/60 "
+                
+                data-category="rest"
+                data-status="upcoming"
+                data-hasrun="false">
+              
+              <!-- 日付・曜日 -->
+              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
+                <div class="flex items-center space-x-1.5">
+                  <span class="font-bold text-white">
+                    12/17 (木)
+                  </span>
+                  
+                </div>
+              </td>
+
+              <!-- 状態 -->
+              <td class="py-3 px-2 whitespace-nowrap">
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-slate-800 text-slate-300 border-slate-700">
+                  🌱 予定
+                </span>
+              </td>
+
+              <!-- 種別 -->
+              <td class="py-3 px-2 whitespace-nowrap">
+                <span class="font-bold text-[11px] text-slate-400">
+                  🛌 完全休養
+                </span>
+              </td>
+
+              <!-- メニュー・内容 -->
+              <td class="py-3 px-3 min-w-[200px]">
+                <div class="font-bold text-white tracking-tight text-xs">完全休養（受傷18日目・仮骨安定期へ）</div>
+                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">バンド固定維持・年末移動に向けた体調管理</div>
+              </td>
+
+              <!-- 設定ペース / 心拍 -->
+              <td class="py-3 px-3 font-mono whitespace-nowrap">
+                <div class="text-emerald-400 font-bold">-</div>
+                <div class="text-[10px] text-slate-400">-</div>
+              </td>
+
+              <!-- 目的・ポイント -->
+              <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
+                年明け（1月中旬〜月末）のスムーズなジョグ復帰に向けた土台完成
               </td>
 
               <!-- 実走実績 -->
@@ -13135,7 +11961,7 @@ const {
 
     // ページ初期ロード時のハッシュチェック & クエリパラメータチェック (?act=ID)
     window.addEventListener('DOMContentLoaded', () => {
-      filterSchedule('upcoming');
+      filterSchedule('all');
       const urlParams = new URLSearchParams(window.location.search);
       const actParam = urlParams.get('act') || urlParams.get('id');
       const hash = window.location.hash.replace('#', '');

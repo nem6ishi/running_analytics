@@ -436,11 +436,125 @@ RAW_SCHEDULE_PLAN = [
         "purpose": "12/9受診 ➔ 1月中旬〜月末のジョグ復帰 ➔ 10kmサブ50・来季フルリベンジへ！",
         "location": "那覇",
     },
+
+    # --- リハビリ期 (12/07〜12/17) 🩹 鎖骨保存療法・骨癒合優先期 ---
+    {
+        "date": "2026-12-07",
+        "category": "rest",
+        "menu": "完全休養（鎖骨保存療法・受傷2週目入り）",
+        "detail": "バンド固定維持・軟性仮骨の形成期（重いもの・肩上げ厳禁）",
+        "target_pace": "-",
+        "target_hr": "-",
+        "purpose": "ズレ悪化防止と骨癒合の加速（タンパク質・カルシウム・睡眠優先）",
+        "location": "那覇",
+    },
+    {
+        "date": "2026-12-08",
+        "category": "rest",
+        "menu": "完全休養（鎖骨安静・受診前日）",
+        "detail": "バンドの張り確認・質問メモ準備（固定バイクや生活動作の解禁目安）",
+        "target_pace": "-",
+        "target_hr": "-",
+        "purpose": "翌日のレントゲン経過確認に向けた安静維持",
+        "location": "那覇",
+    },
+    {
+        "date": "2026-12-09",
+        "category": "rest",
+        "menu": "🏥 整形外科受診（受傷10日目・レントゲン経過確認）",
+        "detail": "骨のズレ有無確認・固定バイク/ウォーキング解禁目安・年末予定の可否相談",
+        "target_pace": "-",
+        "target_hr": "-",
+        "purpose": "保存療法の順調な経過確認と今後のリハビリ計画確定",
+        "location": "那覇",
+    },
+    {
+        "date": "2026-12-10",
+        "category": "rest",
+        "menu": "完全休養（バンド固定継続・軟性仮骨形成期）",
+        "detail": "痛みが軽くなっても油断せず、肩を90度以上上げない・患側負荷ゼロを徹底",
+        "target_pace": "-",
+        "target_hr": "-",
+        "purpose": "形成し始めた仮骨を守り抜く（ここで守るほど早期ラン復帰へ直結）",
+        "location": "那覇",
+    },
+    {
+        "date": "2026-12-11",
+        "category": "rest",
+        "menu": "完全休養（鎖骨安静・栄養＆睡眠ケア）",
+        "detail": "タンパク質・ビタミンD・カルシウム補給を継続",
+        "target_pace": "-",
+        "target_hr": "-",
+        "purpose": "骨形成サポートと体力維持",
+        "location": "那覇",
+    },
+    {
+        "date": "2026-12-12",
+        "category": "rest",
+        "menu": "完全休養（週末リラックス・軽ストレッチ）",
+        "detail": "下半身中心の軽いストレッチ・振動のない範囲で日常歩行のみ",
+        "target_pace": "-",
+        "target_hr": "-",
+        "purpose": "股関節・ハムストリングの柔軟性キープ",
+        "location": "那覇",
+    },
+    {
+        "date": "2026-12-13",
+        "category": "rest",
+        "menu": "完全休養（受傷2週間完了・経過チェック）",
+        "detail": "バンドの緩み直し・腫れ＆内出血の回復確認",
+        "target_pace": "-",
+        "target_hr": "-",
+        "purpose": "初期2週間の最重要固定フェーズを無傷でクリア",
+        "location": "那覇",
+    },
+    {
+        "date": "2026-12-14",
+        "category": "rest",
+        "menu": "休養 / 振動なし有酸素（※主治医許可時のみ固定バイク可）",
+        "detail": "主治医のOKが出ている場合のみ、背もたれ付きエアロバイク20〜30分（上半身固定）",
+        "target_pace": "振動ゼロ・低強度",
+        "target_hr": "Zone 1〜2 (130〜145 bpm)",
+        "purpose": "鎖骨に一切振動を与えず心肺ベースと血流を維持",
+        "location": "那覇",
+    },
+    {
+        "date": "2026-12-15",
+        "category": "rest",
+        "menu": "完全休養（鎖骨固定継続・栄養優先）",
+        "detail": "十分な睡眠と骨形成栄養の継続",
+        "target_pace": "-",
+        "target_hr": "-",
+        "purpose": "仮骨の硬化促進",
+        "location": "那覇",
+    },
+    {
+        "date": "2026-12-16",
+        "category": "rest",
+        "menu": "休養 / 振動なし有酸素（※主治医許可時のみ固定バイク可）",
+        "detail": "許可がある場合のみ固定バイク20〜30分またはゆったりウォーキング",
+        "target_pace": "振動ゼロ・低強度",
+        "target_hr": "Zone 1〜2",
+        "purpose": "有酸素エンジン（VO2max 52）の低下を最小化",
+        "location": "那覇",
+    },
+    {
+        "date": "2026-12-17",
+        "category": "rest",
+        "menu": "完全休養（受傷18日目・仮骨安定期へ）",
+        "detail": "バンド固定維持・年末移動に向けた体調管理",
+        "target_pace": "-",
+        "target_hr": "-",
+        "purpose": "年明け（1月中旬〜月末）のスムーズなジョグ復帰に向けた土台完成",
+        "location": "那覇",
+    },
 ]
 
 
 def prepare_full_schedule(df: pd.DataFrame) -> List[Dict[str, Any]]:
-    """Activities.csv の実走ログと照合し、42日間の進捗と実績をマッピングした全スケジュールを返す"""
+    """Activities.csv の実走ログと照合し、過去1週間〜今後2週間（計22日間）のスケジュールを返す"""
+    from datetime import timedelta
+
     # 日付ごとのアクティビティ集計
     act_map = {}
     if not df.empty:
@@ -457,18 +571,34 @@ def prepare_full_schedule(df: pd.DataFrame) -> List[Dict[str, Any]]:
                 "shoe": row.get("シューズ") if pd.notnull(row.get("シューズ")) else "",
             }
 
-    today_str = date.today().strftime("%Y-%m-%d")
-    latest_run_str = df["日付"].max()[:10] if not df.empty else today_str
-    # 基準日は本日または最新走日
-    current_ref_str = max(today_str, latest_run_str)
+    today_dt = date.today()
+    latest_run_dt = datetime.strptime(df["日付"].max()[:10], "%Y-%m-%d").date() if not df.empty else today_dt
+    current_ref_dt = max(today_dt, latest_run_dt)
+    current_ref_str = current_ref_dt.strftime("%Y-%m-%d")
+
+    window_start_dt = current_ref_dt - timedelta(days=7)
+    window_end_dt = current_ref_dt + timedelta(days=14)
+    plan_map = {item["date"]: item for item in RAW_SCHEDULE_PLAN}
 
     weekdays_jp = ["月", "火", "水", "木", "金", "土", "日"]
 
     schedule = []
-    for item in RAW_SCHEDULE_PLAN:
-        d_str = item["date"]
-        d_obj = datetime.strptime(d_str, "%Y-%m-%d").date()
+    curr_dt = window_start_dt
+    while curr_dt <= window_end_dt:
+        d_str = curr_dt.strftime("%Y-%m-%d")
+        d_obj = curr_dt
         w_jp = weekdays_jp[d_obj.weekday()]
+
+        item = plan_map.get(d_str) or {
+            "date": d_str,
+            "category": "rest",
+            "menu": "休養・調整枠（体調に合わせて設定）",
+            "detail": "回復状態や天候に合わせて調整",
+            "target_pace": "-",
+            "target_hr": "-",
+            "purpose": "コンディション維持・超回復",
+            "location": "那覇",
+        }
 
         has_run = d_str in act_map
         actual = act_map.get(d_str)
@@ -532,5 +662,6 @@ def prepare_full_schedule(df: pd.DataFrame) -> List[Dict[str, Any]]:
             "actual": actual,
         }
         schedule.append(entry)
+        curr_dt += timedelta(days=1)
 
     return schedule

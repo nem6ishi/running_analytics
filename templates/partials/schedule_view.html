@@ -54,24 +54,24 @@
       </div>
     </div>
 
-    <!-- 📊 SECTION 1 (最優先表示): 全42日間トレーニングスケジュール通し表 -->
+    <!-- 📊 SECTION 1 (最優先表示): 直近3週間トレーニングスケジュール（過去1週間〜今後2週間） -->
     <div class="glass-card rounded-3xl p-5 sm:p-6 border border-slate-800 space-y-4 shadow-2xl">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
         <div>
           <h2 class="text-base sm:text-lg font-black text-white tracking-tight flex items-center space-x-2">
             <span>📋</span>
-            <span>全42日間トレーニングスケジュール通し表</span>
+            <span>トレーニングスケジュール（過去1週間 〜 今後2週間）</span>
           </h2>
-          <p class="text-xs text-slate-400 mt-0.5">10/26(月) 〜 12/06(日) NAHAマラソン本番まで週の区切りなしで一覧（最初の3kmはウォームアップ）</p>
+          <p class="text-xs text-slate-400 mt-0.5">{% if schedule %}{{ schedule[0].date_display }} 〜 {{ schedule[-1].date_display }} の計 {{ schedule | length }} 日間を表示（最初の3kmはウォームアップ）{% endif %}</p>
         </div>
 
         <!-- フィルターボタン群 -->
         <div class="flex flex-wrap items-center gap-1.5 p-1 bg-slate-900 border border-slate-800 rounded-2xl text-xs font-bold">
-          <button onclick="filterSchedule('upcoming')" id="btn-upcoming" class="sched-filter-btn active px-3 py-1.5 rounded-xl transition">
-            📍 今日〜今後
+          <button onclick="filterSchedule('all')" id="btn-all" class="sched-filter-btn active px-3 py-1.5 rounded-xl transition">
+            すべて (過去1週〜今後2週)
           </button>
-          <button onclick="filterSchedule('all')" id="btn-all" class="sched-filter-btn px-3 py-1.5 rounded-xl transition text-slate-400 hover:text-slate-200">
-            すべて (全42日)
+          <button onclick="filterSchedule('upcoming')" id="btn-upcoming" class="sched-filter-btn px-3 py-1.5 rounded-xl transition text-slate-400 hover:text-slate-200">
+            📍 今日〜今後2週間
           </button>
           <button onclick="filterSchedule('run')" id="btn-run" class="sched-filter-btn px-3 py-1.5 rounded-xl transition text-slate-400 hover:text-slate-200">
             🏃 ランのみ
@@ -80,7 +80,7 @@
             🔥 ポイント/LSD
           </button>
           <button onclick="filterSchedule('rest')" id="btn-rest" class="sched-filter-btn px-3 py-1.5 rounded-xl transition text-slate-400 hover:text-slate-200">
-            🛌 休養・遠征
+            🛌 休養・リハビリ
           </button>
         </div>
       </div>
