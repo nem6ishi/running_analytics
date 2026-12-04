@@ -790,7 +790,7 @@ const {
         const v = Number(s) || midSpd;
         let rgb;
         if (v <= midSpd) {
-          rgb = _lerpColorHex('#3b82f6', '#22c55e', (v - minSpd) / spanLow);
+          rgb = _lerpColorHex('#1d4ed8', '#22c55e', (v - minSpd) / spanLow);
         } else {
           rgb = _lerpColorHex('#22c55e', '#ef4444', (v - midSpd) / spanHigh);
         }
@@ -3450,10 +3450,10 @@ const {
         if (el <= 30) return _lerpColorHex('#38bdf8', '#34d399', el / 30);
         return _lerpColorHex('#34d399', '#f97316', (el - 30) / 30);
       }
-      // default: pace (Garmin準拠: 速い=赤 ➔ 中間=緑 ➔ 遅い=青)
+      // default: pace (Garmin準拠: 速い=赤 ➔ 中間=緑 ➔ 遅い=紺)
       const ps = pt[3] || 335;
       if (ps <= 335) return _lerpColorHex('#ef4444', '#22c55e', (ps - 300) / 35);
-      return _lerpColorHex('#22c55e', '#3b82f6', (ps - 335) / 45);
+      return _lerpColorHex('#22c55e', '#1d4ed8', (ps - 335) / 45);
     }
 
     function _fmtPaceSec(sec) {
@@ -3614,7 +3614,7 @@ const {
       if (val <= 335) {
         rgbStr = _lerpColorHex('#ef4444', '#22c55e', (val - 300) / 35);
       } else {
-        rgbStr = _lerpColorHex('#22c55e', '#3b82f6', (val - 335) / 45);
+        rgbStr = _lerpColorHex('#22c55e', '#1d4ed8', (val - 335) / 45);
       }
       if (alpha === undefined || alpha >= 1) return rgbStr;
       return rgbStr.replace('rgb(', 'rgba(').replace(')', `,${alpha})`);
