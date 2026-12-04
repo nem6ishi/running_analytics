@@ -403,7 +403,7 @@ const {
                 </div>
                 <div class="text-[10px] text-slate-500 flex flex-wrap justify-between gap-1 font-mono px-1">
                   <span>※標高プロファイルの輪郭と塗りつぶし色で、その地点の走行速度（ペース）を表現</span>
-                  <span><span class="text-rose-400 font-bold">■ 遅め</span> ➔ <span class="text-amber-300 font-bold">■ 標準</span> ➔ <span class="text-emerald-400 font-bold">■ 速い</span></span>
+                  <span><span class="text-blue-400 font-bold">■ 遅い</span> ➔ <span class="text-green-400 font-bold">■ 中間</span> ➔ <span class="text-red-400 font-bold">■ 速い</span></span>
                 </div>
               </div>
 
@@ -790,9 +790,9 @@ const {
         const v = Number(s) || midSpd;
         let rgb;
         if (v <= midSpd) {
-          rgb = _lerpColorHex('#f43f5e', '#fbbf24', (v - minSpd) / spanLow);
+          rgb = _lerpColorHex('#3b82f6', '#22c55e', (v - minSpd) / spanLow);
         } else {
-          rgb = _lerpColorHex('#fbbf24', '#34d399', (v - midSpd) / spanHigh);
+          rgb = _lerpColorHex('#22c55e', '#ef4444', (v - midSpd) / spanHigh);
         }
         return alpha >= 1 ? rgb : rgb.replace('rgb(', 'rgba(').replace(')', `,${alpha})`);
       };
@@ -808,8 +808,9 @@ const {
 
       if (legendEl) {
         legendEl.innerHTML = `
-          <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-rose-400">遅: ${kmhToPace(minSpd)}/km (${minSpd.toFixed(1)}km/h)</span>
-          <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-emerald-400">速: ${kmhToPace(maxSpd)}/km (${maxSpd.toFixed(1)}km/h)</span>
+          <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-blue-400">遅: ${kmhToPace(minSpd)}/km (${minSpd.toFixed(1)}km/h)</span>
+          <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-green-400">中: ${kmhToPace(midSpd)}/km</span>
+          <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-red-400">速: ${kmhToPace(maxSpd)}/km (${maxSpd.toFixed(1)}km/h)</span>
         `;
       }
 
@@ -3449,10 +3450,10 @@ const {
         if (el <= 30) return _lerpColorHex('#38bdf8', '#34d399', el / 30);
         return _lerpColorHex('#34d399', '#f97316', (el - 30) / 30);
       }
-      // default: pace
+      // default: pace (Garmin準拠: 速い=赤 ➔ 中間=緑 ➔ 遅い=青)
       const ps = pt[3] || 335;
-      if (ps <= 335) return _lerpColorHex('#34d399', '#fbbf24', (ps - 300) / 35);
-      return _lerpColorHex('#fbbf24', '#f43f5e', (ps - 335) / 45);
+      if (ps <= 335) return _lerpColorHex('#ef4444', '#22c55e', (ps - 300) / 35);
+      return _lerpColorHex('#22c55e', '#3b82f6', (ps - 335) / 45);
     }
 
     function _fmtPaceSec(sec) {
@@ -3508,7 +3509,7 @@ const {
         } else if (mode === 'elev') {
           legendEl.firstElementChild.innerHTML = '⛰️ 標高色分け：<span class="text-sky-400 font-bold">■ 海沿い (0m)</span> ➔ <span class="text-emerald-400 font-bold">■ 中腹 (30m)</span> ➔ <span class="text-orange-400 font-bold">■ 頂上付近 (60m)</span>';
         } else {
-          legendEl.firstElementChild.innerHTML = '⚡ ペース色分け：<span class="text-emerald-400 font-bold">■ 速い (5:00/km〜)</span> ➔ <span class="text-amber-300 font-bold">■ 巡航 (5:35/km)</span> ➔ <span class="text-rose-400 font-bold">■ 上り・遅め (6:20/km〜)</span>';
+          legendEl.firstElementChild.innerHTML = '⚡ ペース色分け：<span class="text-blue-400 font-bold">■ 遅い (6:20/km〜)</span> ➔ <span class="text-green-400 font-bold">■ 中間 (5:35/km)</span> ➔ <span class="text-red-400 font-bold">■ 速い (5:00/km〜)</span>';
         }
       }
     }
@@ -3611,9 +3612,9 @@ const {
       const val = ps || 335;
       let rgbStr;
       if (val <= 335) {
-        rgbStr = _lerpColorHex('#34d399', '#fbbf24', (val - 300) / 35);
+        rgbStr = _lerpColorHex('#ef4444', '#22c55e', (val - 300) / 35);
       } else {
-        rgbStr = _lerpColorHex('#fbbf24', '#f43f5e', (val - 335) / 45);
+        rgbStr = _lerpColorHex('#22c55e', '#3b82f6', (val - 335) / 45);
       }
       if (alpha === undefined || alpha >= 1) return rgbStr;
       return rgbStr.replace('rgb(', 'rgba(').replace(')', `,${alpha})`);
