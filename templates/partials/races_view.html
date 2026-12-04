@@ -148,6 +148,19 @@
               <span>⚡ ペース色分け：<span class="text-emerald-400 font-bold">■ 速い (5:00/km〜)</span> ➔ <span class="text-amber-300 font-bold">■ 巡航 (5:35/km)</span> ➔ <span class="text-rose-400 font-bold">■ 上り・遅め (6:20/km〜)</span></span>
               <span>※公認大会コースのためGPSデータを掲載</span>
             </div>
+
+            <!-- 標高プロファイル × 速度カラー 連動チャート -->
+            <div class="pt-3 border-t border-slate-800/80 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-[11px] font-black text-slate-200">⛰️ 標高プロファイル × 速度カラー（山の色＝その地点のペース）</span>
+                <span class="text-[10px] font-mono text-slate-400">
+                  <span class="text-rose-400 font-bold">■ 遅め(上り)</span> ➔ <span class="text-amber-300 font-bold">■ 巡航</span> ➔ <span class="text-emerald-400 font-bold">■ 速い(下り・スパート)</span>
+                </span>
+              </div>
+              <div class="relative h-44 sm:h-52 w-full bg-slate-900/60 rounded-xl p-2 border border-slate-800/70">
+                <canvas class="race-elev-speed-chart" id="race-elev-speed-chart-{{ race.id }}" data-race-id="{{ race.id }}"></canvas>
+              </div>
+            </div>
           </div>
           {% endif %}
 

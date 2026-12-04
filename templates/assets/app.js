@@ -353,10 +353,14 @@ const {
             <!-- 1. 走行データ精密チャート (タブ切替: 距離別時系列 ⇄ 速度×心拍ドリフト散布図) -->
             <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-3 shadow-xl">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
-                <div class="inline-flex bg-slate-950/90 border border-slate-800 rounded-xl p-1 gap-1">
+                <div class="inline-flex flex-wrap bg-slate-950/90 border border-slate-800 rounded-xl p-1 gap-1">
                   <button type="button" id="act-chart-tab-series" onclick="switchActivityChartTab('series')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center space-x-1.5 bg-emerald-500 text-white shadow">
                     <span>📈</span>
                     <span>距離別時系列 (0〜${act.distance_km}km)</span>
+                  </button>
+                  <button type="button" id="act-chart-tab-elev" onclick="switchActivityChartTab('elev')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center space-x-1.5 text-slate-400 hover:text-white">
+                    <span>⛰️</span>
+                    <span>標高 × 速度カラー</span>
                   </button>
                   <button type="button" id="act-chart-tab-scatter" onclick="switchActivityChartTab('scatter')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center space-x-1.5 text-slate-400 hover:text-white">
                     <span>🔬</span>
@@ -374,6 +378,9 @@ const {
                   </button>
                 </div>
 
+                <!-- 標高×速度カラータブ用凡例 -->
+                <div id="elevSpeedLegend" class="hidden flex-wrap items-center gap-1.5 text-[10px] font-mono text-slate-400"></div>
+
                 <!-- 散布図タブ用統計バッジ -->
                 <div id="speedHrStats" class="hidden flex-wrap items-center gap-1.5 text-[10px] font-mono text-slate-400"></div>
               </div>
@@ -389,7 +396,18 @@ const {
                 </div>
               </div>
 
-              <!-- Panel B: 速度 × 心拍数 散布図 -->
+              <!-- Panel B: 標高プロファイル × 速度カラー -->
+              <div id="act-chart-panel-elev" class="space-y-2 hidden">
+                <div class="w-full h-72 sm:h-80 relative bg-slate-950/60 rounded-2xl p-2 border border-slate-800/60 shadow-inner">
+                  <canvas id="elevSpeedChart"></canvas>
+                </div>
+                <div class="text-[10px] text-slate-500 flex flex-wrap justify-between gap-1 font-mono px-1">
+                  <span>※標高プロファイルの輪郭と塗りつぶし色で、その地点の走行速度（ペース）を表現</span>
+                  <span><span class="text-rose-400 font-bold">■ 遅め</span> ➔ <span class="text-amber-300 font-bold">■ 標準</span> ➔ <span class="text-emerald-400 font-bold">■ 速い</span></span>
+                </div>
+              </div>
+
+              <!-- Panel C: 速度 × 心拍数 散布図 -->
               <div id="act-chart-panel-scatter" class="space-y-2 hidden">
                 <div class="w-full h-72 sm:h-80 relative bg-slate-950/60 rounded-2xl p-2 border border-slate-800/60 shadow-inner">
                   <canvas id="speedHrScatterChart"></canvas>
@@ -566,9 +584,10 @@ const {
 
       // グラフを描画・更新
       updateUnifiedChart(act);
+      updateElevSpeedChart(act);
       updateSpeedHrScatter(act);
-      if (currentActivityChartTab === 'scatter' && typeof window.switchActivityChartTab === 'function') {
-        window.switchActivityChartTab('scatter');
+      if ((currentActivityChartTab === 'scatter' || currentActivityChartTab === 'elev') && typeof window.switchActivityChartTab === 'function') {
+        window.switchActivityChartTab(currentActivityChartTab);
       }
     }
 
@@ -735,42 +754,161 @@ const {
     }
 
     let unifiedMetricChart = null;
+    let elevSpeedChart = null;
     let showCadenceOnUnified = false;
     let currentActivityChartTab = 'series';
+
+    function updateElevSpeedChart(act) {
+      const ctx = document.getElementById('elevSpeedChart');
+      if (!ctx) return;
+      if (elevSpeedChart) {
+        elevSpeedChart.destroy();
+        elevSpeedChart = null;
+      }
+      const series = act.distance_series || {};
+      const dists = series.distances || [];
+      const alts = series.altitudes || [];
+      const speeds = series.speeds_kmh || [];
+      const hrs = series.heart_rates || [];
+      const pacesStr = series.paces_str || [];
+      const legendEl = document.getElementById('elevSpeedLegend');
+
+      if (dists.length < 2 || alts.length < 2) {
+        if (legendEl) legendEl.innerHTML = '<span>標高データ不足</span>';
+        return;
+      }
+
+      // 有効速度から 10%〜90% 分位を算出し、そのランの速度レンジで美しく色分け
+      const validSpds = speeds.map(Number).filter((v) => v >= 4 && v <= 30).sort((a, b) => a - b);
+      const minSpd = validSpds.length ? validSpds[Math.floor(validSpds.length * 0.1)] : 8.5;
+      const maxSpd = validSpds.length ? validSpds[Math.floor(validSpds.length * 0.9)] : 12.5;
+      const midSpd = (minSpd + maxSpd) / 2;
+      const spanLow = Math.max(0.5, midSpd - minSpd);
+      const spanHigh = Math.max(0.5, maxSpd - midSpd);
+
+      const spdToRgba = (s, alpha) => {
+        const v = Number(s) || midSpd;
+        let rgb;
+        if (v <= midSpd) {
+          rgb = _lerpColorHex('#f43f5e', '#fbbf24', (v - minSpd) / spanLow);
+        } else {
+          rgb = _lerpColorHex('#fbbf24', '#34d399', (v - midSpd) / spanHigh);
+        }
+        return alpha >= 1 ? rgb : rgb.replace('rgb(', 'rgba(').replace(')', `,${alpha})`);
+      };
+
+      const fillColors = speeds.map((s) => spdToRgba(s, 0.40));
+      const lineColors = speeds.map((s) => spdToRgba(s, 0.96));
+
+      const kmhToPace = (v) => {
+        if (!v || v <= 0) return '--:--';
+        const sec = Math.round(3600 / v);
+        return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+      };
+
+      if (legendEl) {
+        legendEl.innerHTML = `
+          <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-rose-400">遅: ${kmhToPace(minSpd)}/km (${minSpd.toFixed(1)}km/h)</span>
+          <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-emerald-400">速: ${kmhToPace(maxSpd)}/km (${maxSpd.toFixed(1)}km/h)</span>
+        `;
+      }
+
+      const labels = dists.map((d) => `${d} km`);
+      elevSpeedChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: '標高 (m) ※色＝走行速度',
+              data: alts,
+              borderWidth: 2.6,
+              tension: 0.25,
+              pointRadius: 0,
+              pointHoverRadius: 5,
+              pointHoverBackgroundColor: '#ffffff',
+              fill: 'origin',
+              backgroundColor: (c) => _buildHorizontalColorGradient(c.chart, fillColors),
+              segment: {
+                borderColor: (c) => lineColors[c.p1DataIndex] || '#34d399',
+              },
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          scales: {
+            x: {
+              grid: { color: 'rgba(255, 255, 255, 0.04)' },
+              ticks: { color: '#94a3b8', maxTicksLimit: 9, font: { size: 10 } },
+              title: { display: true, text: '走行距離 (km)', color: '#64748b', font: { size: 10 } },
+            },
+            y: {
+              title: { display: true, text: '標高 (m)', color: '#94a3b8', font: { size: 10 } },
+              grid: { color: 'rgba(255, 255, 255, 0.06)' },
+              ticks: { color: '#94a3b8', font: { size: 10 }, callback: (v) => v + 'm' },
+            },
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                title: (items) => (items[0] ? `${items[0].label} 地点` : ''),
+                label: (c) => {
+                  const i = c.dataIndex;
+                  const spd = speeds[i] != null ? `${Number(speeds[i]).toFixed(1)} km/h` : '--';
+                  const pace = pacesStr[i] || kmhToPace(speeds[i]);
+                  const hr = hrs[i] != null ? `${hrs[i]} bpm` : '--';
+                  return [
+                    `標高: ${alts[i]} m`,
+                    `速度: ${spd} (${pace} /km)`,
+                    `心拍: ${hr}`,
+                  ];
+                },
+              },
+            },
+          },
+        },
+      });
+    }
 
     window.switchActivityChartTab = function(tab) {
       currentActivityChartTab = tab;
       const btnSeries = document.getElementById('act-chart-tab-series');
+      const btnElev = document.getElementById('act-chart-tab-elev');
       const btnScatter = document.getElementById('act-chart-tab-scatter');
       const panelSeries = document.getElementById('act-chart-panel-series');
+      const panelElev = document.getElementById('act-chart-panel-elev');
       const panelScatter = document.getElementById('act-chart-panel-scatter');
       const ctrlSeries = document.getElementById('act-chart-controls-series');
+      const elevLegend = document.getElementById('elevSpeedLegend');
       const statsScatter = document.getElementById('speedHrStats');
 
       const activeClass = 'px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center space-x-1.5 bg-emerald-500 text-white shadow';
       const inactiveClass = 'px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center space-x-1.5 text-slate-400 hover:text-white';
 
+      [btnSeries, btnElev, btnScatter].forEach((b) => { if (b) b.className = inactiveClass; });
+      [panelSeries, panelElev, panelScatter].forEach((p) => { if (p) p.classList.add('hidden'); });
+      if (ctrlSeries) ctrlSeries.classList.add('hidden');
+      if (elevLegend) { elevLegend.classList.add('hidden'); elevLegend.classList.remove('flex'); }
+      if (statsScatter) { statsScatter.classList.add('hidden'); statsScatter.classList.remove('flex'); }
+
       if (tab === 'scatter') {
-        if (btnSeries) btnSeries.className = inactiveClass;
         if (btnScatter) btnScatter.className = activeClass;
-        if (panelSeries) panelSeries.classList.add('hidden');
         if (panelScatter) panelScatter.classList.remove('hidden');
-        if (ctrlSeries) ctrlSeries.classList.add('hidden');
-        if (statsScatter) {
-          statsScatter.classList.remove('hidden');
-          statsScatter.classList.add('flex');
-        }
+        if (statsScatter) { statsScatter.classList.remove('hidden'); statsScatter.classList.add('flex'); }
         if (speedHrScatterChart) speedHrScatterChart.resize();
+      } else if (tab === 'elev') {
+        if (btnElev) btnElev.className = activeClass;
+        if (panelElev) panelElev.classList.remove('hidden');
+        if (elevLegend) { elevLegend.classList.remove('hidden'); elevLegend.classList.add('flex'); }
+        if (elevSpeedChart) elevSpeedChart.resize();
       } else {
         if (btnSeries) btnSeries.className = activeClass;
-        if (btnScatter) btnScatter.className = inactiveClass;
         if (panelSeries) panelSeries.classList.remove('hidden');
-        if (panelScatter) panelScatter.classList.add('hidden');
         if (ctrlSeries) ctrlSeries.classList.remove('hidden');
-        if (statsScatter) {
-          statsScatter.classList.add('hidden');
-          statsScatter.classList.remove('flex');
-        }
         if (unifiedMetricChart) unifiedMetricChart.resize();
       }
     };
@@ -3105,6 +3243,7 @@ const {
         if (viewName === 'races' || viewName === 'all') {
           initRaceRadarCharts();
           initRaceGpsMaps();
+          initRaceElevSpeedCharts();
         }
         resizeVisibleCharts(document.querySelector('main'));
       });
@@ -3465,6 +3604,122 @@ const {
 
         raceGpsRegistry[raceId] = { map, data, routeLayer, mode: 'pace' };
         _renderRaceGpsSegments(raceId, 'pace');
+      });
+    }
+
+    function _paceSecToRgba(ps, alpha) {
+      const val = ps || 335;
+      let rgbStr;
+      if (val <= 335) {
+        rgbStr = _lerpColorHex('#34d399', '#fbbf24', (val - 300) / 35);
+      } else {
+        rgbStr = _lerpColorHex('#fbbf24', '#f43f5e', (val - 335) / 45);
+      }
+      if (alpha === undefined || alpha >= 1) return rgbStr;
+      return rgbStr.replace('rgb(', 'rgba(').replace(')', `,${alpha})`);
+    }
+
+    function _buildHorizontalColorGradient(chart, colorArray) {
+      const { ctx, chartArea } = chart;
+      if (!chartArea || !colorArray.length) return 'rgba(16, 185, 129, 0.25)';
+      const grad = ctx.createLinearGradient(chartArea.left, 0, chartArea.right, 0);
+      const n = colorArray.length;
+      if (n === 1) {
+        grad.addColorStop(0, colorArray[0]);
+        grad.addColorStop(1, colorArray[0]);
+        return grad;
+      }
+      const step = Math.max(1, Math.floor(n / 80));
+      for (let i = 0; i < n; i += step) {
+        grad.addColorStop(i / (n - 1), colorArray[i]);
+      }
+      grad.addColorStop(1, colorArray[n - 1]);
+      return grad;
+    }
+
+    function initRaceElevSpeedCharts() {
+      if (typeof Chart === 'undefined') return;
+      document.querySelectorAll('.race-elev-speed-chart').forEach((canvas) => {
+        if (canvas.dataset.initialized === 'true') return;
+        if (canvas.offsetParent === null) return;
+        const raceId = canvas.dataset.raceId;
+        if (!raceId) return;
+        const dataEl = document.getElementById(`race-gps-data-${raceId}`);
+        if (!dataEl) return;
+        let data = null;
+        try {
+          data = JSON.parse(dataEl.textContent || '{}');
+        } catch (e) {
+          return;
+        }
+        const pts = (data && data.points) || [];
+        if (pts.length < 2) return;
+
+        const labels = pts.map((p) => `${p[2]} km`);
+        const elevs = pts.map((p) => (p[5] != null ? p[5] : 0));
+        const paces = pts.map((p) => p[3] || 335);
+        const hrs = pts.map((p) => p[4]);
+        const fillColors = paces.map((ps) => _paceSecToRgba(ps, 0.38));
+        const lineColors = paces.map((ps) => _paceSecToRgba(ps, 0.95));
+
+        canvas.dataset.initialized = 'true';
+        new Chart(canvas.getContext('2d'), {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: '標高 (m) ※色＝走行ペース',
+                data: elevs,
+                borderWidth: 2.5,
+                tension: 0.25,
+                pointRadius: 0,
+                pointHoverRadius: 5,
+                pointHoverBackgroundColor: '#ffffff',
+                fill: 'origin',
+                backgroundColor: (ctx) => _buildHorizontalColorGradient(ctx.chart, fillColors),
+                segment: {
+                  borderColor: (ctx) => lineColors[ctx.p1DataIndex] || '#34d399',
+                },
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            scales: {
+              x: {
+                grid: { color: 'rgba(255, 255, 255, 0.04)' },
+                ticks: { color: '#94a3b8', maxTicksLimit: 9, font: { size: 10 } },
+              },
+              y: {
+                title: { display: true, text: '標高 (m)', color: '#94a3b8', font: { size: 10 } },
+                grid: { color: 'rgba(255, 255, 255, 0.06)' },
+                ticks: { color: '#94a3b8', font: { size: 10 }, callback: (v) => v + 'm' },
+              },
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  title: (items) => (items[0] ? `${items[0].label} 地点` : ''),
+                  label: (c) => {
+                    const idx = c.dataIndex;
+                    const ps = paces[idx];
+                    const kmh = ps > 0 ? (3600 / ps).toFixed(1) : '--';
+                    const hr = hrs[idx] != null ? `${hrs[idx]} bpm` : '--';
+                    return [
+                      `標高: ${elevs[idx]} m`,
+                      `ペース: ${_fmtPaceSec(ps)} /km (${kmh} km/h)`,
+                      `心拍: ${hr}`,
+                    ];
+                  },
+                },
+              },
+            },
+          },
+        });
       });
     }
 
