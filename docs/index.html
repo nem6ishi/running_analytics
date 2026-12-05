@@ -603,14 +603,16 @@
                 </div>
                 
                 <div 
-                     class="p-2.5 rounded-2xl border flex items-start justify-between gap-2 text-xs transition bg-slate-950/70 border-slate-800/80">
+                     class="p-2.5 rounded-2xl border flex items-start justify-between gap-2 text-xs transition bg-indigo-950/40 border-indigo-500/50 ring-1 ring-indigo-500/30">
                   <div class="flex items-start space-x-2.5 min-w-0">
                     <span class="mt-0.5 shrink-0">
-                      🛌
+                      📍
                     </span>
                     <div class="min-w-0">
                       <div class="flex flex-wrap items-center gap-1.5">
                         <span class="font-mono font-bold text-white text-[11px]">12/06(日)</span>
+                        
+                        <span class="text-[10px] px-1.5 py-0.2 rounded bg-indigo-500/30 text-indigo-200 font-mono font-bold">TODAY</span>
                         
                       </div>
                       <div class="text-slate-200 font-medium leading-snug mt-0.5">👑 【決戦】NAHAマラソン フル (42.195km)</div>
@@ -6441,7 +6443,7 @@
             <span>📋</span>
             <span>トレーニングスケジュール（過去1週間 〜 今後2週間）</span>
           </h2>
-          <p class="text-xs text-slate-400 mt-0.5">11/28 (土) 〜 12/19 (土) の計 22 日間を表示（最初の3kmはウォームアップ）</p>
+          <p class="text-xs text-slate-400 mt-0.5">11/29 (日) 〜 12/20 (日) の計 22 日間を表示（最初の3kmはウォームアップ）</p>
         </div>
 
         <!-- フィルターボタン群 -->
@@ -6635,61 +6637,6 @@
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-800/60 font-sans" id="schedule-tbody">
-            
-            <tr class="sched-row transition hover:bg-slate-900/60 "
-                
-                data-category="rest"
-                data-status="done"
-                data-hasrun="false">
-              
-              <!-- 日付・曜日 -->
-              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
-                <div class="flex items-center space-x-1.5">
-                  <span class="font-bold text-amber-300 font-semibold">
-                    11/28 (土)
-                  </span>
-                  
-                </div>
-              </td>
-
-              <!-- 状態 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-emerald-500/20 text-emerald-300 border-emerald-500/30">
-                  ✅ 完了
-                </span>
-              </td>
-
-              <!-- 種別 -->
-              <td class="py-3 px-2 whitespace-nowrap">
-                <span class="font-bold text-[11px] text-slate-400">
-                  🛌 完全休養
-                </span>
-              </td>
-
-              <!-- メニュー・内容 -->
-              <td class="py-3 px-3 min-w-[200px]">
-                <div class="font-bold text-white tracking-tight text-xs">【完了】前日完全休養（悪天候による移動変更・自宅滞在）</div>
-                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">荒天による往路欠航のため自宅宿泊。熟睡・カーボローディング・水分補給・早朝出発準備を完了</div>
-              </td>
-
-              <!-- 設定ペース / 心拍 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                <div class="text-emerald-400 font-bold">-</div>
-                <div class="text-[10px] text-slate-400">-</div>
-              </td>
-
-              <!-- 目的・ポイント -->
-              <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
-                決戦前日に慣れた環境で熟睡・糖質満タンに仕上げて翌朝出発へ
-              </td>
-
-              <!-- 実走実績 -->
-              <td class="py-3 px-3 font-mono whitespace-nowrap">
-                
-                <span class="text-slate-600 text-center block">-</span>
-                
-              </td>
-            </tr>
             
             <tr class="sched-row transition hover:bg-slate-900/60 bg-rose-950/20"
                 
@@ -7031,16 +6978,16 @@
               </td>
             </tr>
             
-            <tr class="sched-row transition hover:bg-slate-900/60 bg-indigo-950/40 ring-1 ring-indigo-500/50 font-medium"
-                id="today-sched-row"
+            <tr class="sched-row transition hover:bg-slate-900/60 "
+                
                 data-category="rest"
-                data-status="today"
+                data-status="done"
                 data-hasrun="false">
               
               <!-- 日付・曜日 -->
               <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
                 <div class="flex items-center space-x-1.5">
-                  <span class="font-bold text-indigo-300 font-black text-sm">
+                  <span class="font-bold text-amber-300 font-semibold">
                     12/5 (土)
                   </span>
                   
@@ -7049,8 +6996,8 @@
 
               <!-- 状態 -->
               <td class="py-3 px-2 whitespace-nowrap">
-                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-indigo-500/20 text-indigo-300 border-indigo-500/40">
-                  📍 本日
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-emerald-500/20 text-emerald-300 border-emerald-500/30">
+                  ✅ 完了
                 </span>
               </td>
 
@@ -7086,16 +7033,16 @@
               </td>
             </tr>
             
-            <tr class="sched-row transition hover:bg-slate-900/60 "
-                
+            <tr class="sched-row transition hover:bg-slate-900/60 bg-indigo-950/40 ring-1 ring-indigo-500/50 font-medium"
+                id="today-sched-row"
                 data-category="rest"
-                data-status="upcoming"
+                data-status="today"
                 data-hasrun="false">
               
               <!-- 日付・曜日 -->
               <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
                 <div class="flex items-center space-x-1.5">
-                  <span class="font-bold text-amber-300 font-semibold">
+                  <span class="font-bold text-indigo-300 font-black text-sm">
                     12/6 (日)
                   </span>
                   
@@ -7104,8 +7051,8 @@
 
               <!-- 状態 -->
               <td class="py-3 px-2 whitespace-nowrap">
-                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-slate-800 text-slate-300 border-slate-700">
-                  🌱 予定
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-indigo-500/20 text-indigo-300 border-indigo-500/40">
+                  📍 本日
                 </span>
               </td>
 
@@ -7812,6 +7759,61 @@
                 <div class="flex items-center space-x-1.5">
                   <span class="font-bold text-amber-300 font-semibold">
                     12/19 (土)
+                  </span>
+                  
+                </div>
+              </td>
+
+              <!-- 状態 -->
+              <td class="py-3 px-2 whitespace-nowrap">
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border bg-slate-800 text-slate-300 border-slate-700">
+                  🌱 予定
+                </span>
+              </td>
+
+              <!-- 種別 -->
+              <td class="py-3 px-2 whitespace-nowrap">
+                <span class="font-bold text-[11px] text-slate-400">
+                  🛌 完全休養
+                </span>
+              </td>
+
+              <!-- メニュー・内容 -->
+              <td class="py-3 px-3 min-w-[200px]">
+                <div class="font-bold text-white tracking-tight text-xs">休養・調整枠（体調に合わせて設定）</div>
+                <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">回復状態や天候に合わせて調整</div>
+              </td>
+
+              <!-- 設定ペース / 心拍 -->
+              <td class="py-3 px-3 font-mono whitespace-nowrap">
+                <div class="text-emerald-400 font-bold">-</div>
+                <div class="text-[10px] text-slate-400">-</div>
+              </td>
+
+              <!-- 目的・ポイント -->
+              <td class="py-3 px-3 text-[11px] text-slate-300 min-w-[180px] leading-relaxed">
+                コンディション維持・超回復
+              </td>
+
+              <!-- 実走実績 -->
+              <td class="py-3 px-3 font-mono whitespace-nowrap">
+                
+                <span class="text-slate-600 text-center block">-</span>
+                
+              </td>
+            </tr>
+            
+            <tr class="sched-row transition hover:bg-slate-900/60 "
+                
+                data-category="rest"
+                data-status="upcoming"
+                data-hasrun="false">
+              
+              <!-- 日付・曜日 -->
+              <td class="py-3 px-3 font-mono shrink-0 sticky left-0 z-10 bg-[#0c1220]/95 whitespace-nowrap">
+                <div class="flex items-center space-x-1.5">
+                  <span class="font-bold text-amber-300 font-semibold">
+                    12/20 (日)
                   </span>
                   
                 </div>
