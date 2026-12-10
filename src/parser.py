@@ -102,7 +102,7 @@ def load_activities(csv_path: Path) -> pd.DataFrame:
     df["duration_str"] = df["duration_sec"].apply(seconds_to_time_str)
 
     # ギア（シューズ）情報
-    # ・ゲルニンバス: 2026-06-18 注文・2026-06-29 初下ろし
+    # ・GEL-NIMBUS 28: 2026-06-18 注文・2026-06-29 初下ろし
     # ・ウエーブライダー GTX 2: 2026-06-29 より前に使用
     if "シューズ" in df.columns:
         df["gear_name"] = df["シューズ"].fillna("").astype(str).str.strip()
@@ -114,8 +114,9 @@ def load_activities(csv_path: Path) -> pd.DataFrame:
     mask_nimbus = (df["datetime"] >= "2026-06-29") & mask_empty
     mask_waverider = (df["datetime"] < "2026-06-29") & mask_empty
 
-    df.loc[mask_nimbus, "gear_name"] = "ゲルニンバス"
+    df.loc[mask_nimbus, "gear_name"] = "GEL-NIMBUS 28"
     df.loc[mask_waverider, "gear_name"] = "ウエーブライダー GTX 2"
+    df["gear_name"] = df["gear_name"].replace({"ゲルニンバス": "GEL-NIMBUS 28", "GEL-NIMBUS": "GEL-NIMBUS 28"})
     df["シューズ"] = df["gear_name"]
 
     # 時系列（古い順）にソートしてインデックスを振り直す

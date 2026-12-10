@@ -3395,6 +3395,12 @@ const {
           card.classList.add('hidden');
         }
       });
+      requestAnimationFrame(() => {
+        initRaceRadarCharts();
+        initRaceGpsMaps();
+        initRaceElevSpeedCharts();
+        resizeVisibleCharts(document.getElementById('view-races'));
+      });
     }
 
     function initRaceRadarCharts() {
@@ -3460,40 +3466,83 @@ const {
       return `rgb(${r},${g},${b})`;
     }
 
-    function _raceSegmentColor(pt, mode) {
+    function _computeRaceScale(pts) {
+      const validP = pts.map((p) => p[3]).filter((v) => v != null && v > 150 && v < 720).sort((a, b) => a - b);
+      const pFast = validP.length ? validP[Math.floor(validP.length * 0.1)] : 300;
+      const pSlow = validP.length ? validP[Math.floor(validP.length * 0.9)] : 380;
+      const pMid = Math.round((pFast + pSlow) / 2);
+
+      const validHr = pts.map((p) => p[4]).filter((v) => v != null && v > 60 && v < 220).sort((a, b) => a - b);
+      const hrLow = validHr.length ? validHr[Math.floor(validHr.length * 0.1)] : 155;
+      const hrHigh = validHr.length ? validHr[Math.floor(validHr.length * 0.9)] : 190;
+      const hrMid = Math.round((hrLow + hrHigh) / 2);
+
+      const validEl = pts.map((p) => p[5]).filter((v) => v != null && !isNaN(v)).sort((a, b) => a - b);
+      const elLow = validEl.length ? Math.floor(validEl[0]) : 0;
+      const elHigh = validEl.length ? Math.ceil(validEl[validEl.length - 1]) : 60;
+      const elMid = Math.round((elLow + elHigh) / 2);
+
+      return {
+        pFast,
+        pMid,
+        pSlow: Math.max(pFast + 20, pSlow),
+        hrLow,
+        hrMid,
+        hrHigh: Math.max(hrLow + 10, hrHigh),
+        elLow,
+        elMid,
+        elHigh: Math.max(elLow + 10, elHigh),
+      };
+    }
+
+    function _paceSecToRgbaDynamic(ps, scale, alpha) {
+      const s = scale || { pFast: 300, pMid: 335, pSlow: 380 };
+      const val = ps || s.pMid;
+      let rgbStr;
+      if (val <= s.pMid) {
+        const denom = Math.max(10, s.pMid - s.pFast);
+        rgbStr = _lerpColorHex('#ef4444', '#22c55e', (val - s.pFast) / denom);
+      } else {
+        const denom = Math.max(10, s.pSlow - s.pMid);
+        rgbStr = _lerpColorHex('#22c55e', '#1d4ed8', (val - s.pMid) / denom);
+      }
+      if (alpha === undefined || alpha >= 1) return rgbStr;
+      return rgbStr.replace('rgb(', 'rgba(').replace(')', `,${alpha})`);
+    }
+
+    function _raceSegmentColor(pt, mode, scale) {
+      const s = scale || { pFast: 300, pMid: 335, pSlow: 380, hrLow: 155, hrMid: 175, hrHigh: 190, elLow: 0, elMid: 30, elHigh: 60 };
       if (mode === 'hr') {
-        const hr = pt[4] || 175;
-        if (hr <= 175) return _lerpColorHex('#38bdf8', '#fbbf24', (hr - 155) / 20);
-        return _lerpColorHex('#fbbf24', '#f43f5e', (hr - 175) / 15);
+        const hr = pt[4] || s.hrMid;
+        if (hr <= s.hrMid) return _lerpColorHex('#38bdf8', '#fbbf24', (hr - s.hrLow) / Math.max(5, s.hrMid - s.hrLow));
+        return _lerpColorHex('#fbbf24', '#f43f5e', (hr - s.hrMid) / Math.max(5, s.hrHigh - s.hrMid));
       }
       if (mode === 'elev') {
-        const el = pt[5] != null ? pt[5] : 20;
-        if (el <= 30) return _lerpColorHex('#38bdf8', '#34d399', el / 30);
-        return _lerpColorHex('#34d399', '#f97316', (el - 30) / 30);
+        const el = pt[5] != null ? pt[5] : s.elMid;
+        if (el <= s.elMid) return _lerpColorHex('#38bdf8', '#34d399', (el - s.elLow) / Math.max(5, s.elMid - s.elLow));
+        return _lerpColorHex('#34d399', '#f97316', (el - s.elMid) / Math.max(5, s.elHigh - s.elMid));
       }
-      // default: pace (Garmin準拠: 速い=赤 ➔ 中間=緑 ➔ 遅い=紺)
-      const ps = pt[3] || 335;
-      if (ps <= 335) return _lerpColorHex('#ef4444', '#22c55e', (ps - 300) / 35);
-      return _lerpColorHex('#22c55e', '#1d4ed8', (ps - 335) / 45);
+      return _paceSecToRgbaDynamic(pt[3], s, 1);
     }
 
     function _fmtPaceSec(sec) {
-      if (!sec) return '--:--';
-      const m = Math.floor(sec / 60);
-      const s = Math.round(sec % 60);
+      if (sec == null || isNaN(sec) || sec <= 0) return '--:--';
+      const total = Math.round(sec);
+      const m = Math.floor(total / 60);
+      const s = total % 60;
       return `${m}:${String(s).padStart(2, '0')}`;
     }
 
     function _renderRaceGpsSegments(raceId, mode) {
       const entry = raceGpsRegistry[raceId];
       if (!entry) return;
-      const { map, data, routeLayer } = entry;
+      const { data, routeLayer, scale } = entry;
       routeLayer.clearLayers();
       const pts = data.points || [];
       for (let i = 0; i < pts.length - 1; i++) {
         const p1 = pts[i];
         const p2 = pts[i + 1];
-        const color = _raceSegmentColor(p2, mode);
+        const color = _raceSegmentColor(p2, mode, scale);
         const seg = L.polyline([[p1[0], p1[1]], [p2[0], p2[1]]], {
           color,
           weight: 5,
@@ -3512,7 +3561,6 @@ const {
       }
       entry.mode = mode;
 
-      // ボタンと凡例を更新
       ['pace', 'hr', 'elev'].forEach((m) => {
         const btn = document.querySelector(`[data-gps-btn="${raceId}-${m}"]`);
         if (!btn) return;
@@ -3524,19 +3572,30 @@ const {
       });
 
       const legendEl = document.getElementById(`race-gps-legend-${raceId}`);
-      if (legendEl) {
+      if (legendEl && legendEl.firstElementChild) {
         if (mode === 'hr') {
-          legendEl.firstElementChild.innerHTML = '🫀 心拍色分け：<span class="text-sky-400 font-bold">■ 〜155bpm</span> ➔ <span class="text-amber-300 font-bold">■ 175bpm</span> ➔ <span class="text-rose-400 font-bold">■ 190bpm〜</span>';
+          legendEl.firstElementChild.innerHTML = `🫀 心拍色分け：<span class="text-sky-400 font-bold">■ 〜${scale.hrLow}bpm</span> ➔ <span class="text-amber-300 font-bold">■ ${scale.hrMid}bpm</span> ➔ <span class="text-rose-400 font-bold">■ ${scale.hrHigh}bpm〜</span>`;
         } else if (mode === 'elev') {
-          legendEl.firstElementChild.innerHTML = '⛰️ 標高色分け：<span class="text-sky-400 font-bold">■ 海沿い (0m)</span> ➔ <span class="text-emerald-400 font-bold">■ 中腹 (30m)</span> ➔ <span class="text-orange-400 font-bold">■ 頂上付近 (60m)</span>';
+          legendEl.firstElementChild.innerHTML = `⛰️ 標高色分け：<span class="text-sky-400 font-bold">■ 低地 (${scale.elLow}m)</span> ➔ <span class="text-emerald-400 font-bold">■ 中腹 (${scale.elMid}m)</span> ➔ <span class="text-orange-400 font-bold">■ 最高点 (${scale.elHigh}m)</span>`;
         } else {
-          legendEl.firstElementChild.innerHTML = '⚡ ペース色分け：<span class="text-blue-400 font-bold">■ 遅い (6:20/km〜)</span> ➔ <span class="text-green-400 font-bold">■ 中間 (5:35/km)</span> ➔ <span class="text-red-400 font-bold">■ 速い (5:00/km〜)</span>';
+          legendEl.firstElementChild.innerHTML = `⚡ ペース色分け：<span class="text-blue-400 font-bold">■ 遅い (${_fmtPaceSec(scale.pSlow)}/km〜)</span> ➔ <span class="text-green-400 font-bold">■ 中間 (${_fmtPaceSec(scale.pMid)}/km)</span> ➔ <span class="text-red-400 font-bold">■ 速い (${_fmtPaceSec(scale.pFast)}/km〜)</span>`;
         }
       }
     }
 
     function setRaceGpsMode(raceId, mode) {
       _renderRaceGpsSegments(raceId, mode);
+    }
+
+    function _fitRaceMapSafely(entry) {
+      if (!entry || !entry.map || !entry.bounds) return;
+      const runFit = () => {
+        entry.map.invalidateSize({ animate: false });
+        entry.map.fitBounds(entry.bounds, { padding: [26, 26], maxZoom: 15, animate: false });
+      };
+      runFit();
+      requestAnimationFrame(runFit);
+      setTimeout(runFit, 180);
     }
 
     function initRaceGpsMaps() {
@@ -3547,7 +3606,7 @@ const {
         if (el.offsetParent === null) return;
 
         if (raceGpsRegistry[raceId]) {
-          raceGpsRegistry[raceId].map.invalidateSize();
+          _fitRaceMapSafely(raceGpsRegistry[raceId]);
           return;
         }
 
@@ -3622,10 +3681,11 @@ const {
         });
 
         const bounds = L.latLngBounds(data.points.map((p) => [p[0], p[1]]));
-        map.fitBounds(bounds, { padding: [26, 26] });
+        const scale = _computeRaceScale(data.points);
 
-        raceGpsRegistry[raceId] = { map, data, routeLayer, mode: 'pace' };
+        raceGpsRegistry[raceId] = { map, data, routeLayer, bounds, scale, mode: 'pace' };
         _renderRaceGpsSegments(raceId, 'pace');
+        _fitRaceMapSafely(raceGpsRegistry[raceId]);
       });
     }
 
@@ -3677,22 +3737,29 @@ const {
         const pts = (data && data.points) || [];
         if (pts.length < 2) return;
 
-        const labels = pts.map((p) => `${p[2]} km`);
-        const elevs = pts.map((p) => (p[5] != null ? p[5] : 0));
-        const paces = pts.map((p) => p[3] || 335);
+        const scale = _computeRaceScale(pts);
+        const dists = pts.map((p) => Number(p[2]));
+        const elevs = pts.map((p) => (p[5] != null ? Number(p[5]) : 0));
+        const paces = pts.map((p) => p[3] || scale.pMid);
         const hrs = pts.map((p) => p[4]);
-        const fillColors = paces.map((ps) => _paceSecToRgba(ps, 0.38));
-        const lineColors = paces.map((ps) => _paceSecToRgba(ps, 0.95));
+        const xyElevs = dists.map((d, i) => ({ x: d, y: elevs[i] }));
+        const maxDist = dists[dists.length - 1] || 21.1;
+        const fillColors = paces.map((ps) => _paceSecToRgbaDynamic(ps, scale, 0.38));
+        const lineColors = paces.map((ps) => _paceSecToRgbaDynamic(ps, scale, 0.95));
+
+        const inlineLegend = document.getElementById(`race-elev-legend-${raceId}`);
+        if (inlineLegend) {
+          inlineLegend.innerHTML = `<span class="text-blue-400 font-bold">■ 遅い (${_fmtPaceSec(scale.pSlow)}/km〜)</span> ➔ <span class="text-green-400 font-bold">■ 中間 (${_fmtPaceSec(scale.pMid)}/km)</span> ➔ <span class="text-red-400 font-bold">■ 速い (${_fmtPaceSec(scale.pFast)}/km〜)</span>`;
+        }
 
         canvas.dataset.initialized = 'true';
         new Chart(canvas.getContext('2d'), {
           type: 'line',
           data: {
-            labels,
             datasets: [
               {
                 label: '標高 (m) ※色＝走行ペース',
-                data: elevs,
+                data: xyElevs,
                 borderWidth: 2.5,
                 tension: 0.25,
                 pointRadius: 0,
@@ -3709,13 +3776,23 @@ const {
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            interaction: { mode: 'index', intersect: false },
+            parsing: false,
+            interaction: { mode: 'nearest', axis: 'x', intersect: false },
             scales: {
               x: {
+                type: 'linear',
+                min: 0,
+                max: Number(maxDist.toFixed(2)),
                 grid: { color: 'rgba(255, 255, 255, 0.04)' },
-                ticks: { color: '#94a3b8', maxTicksLimit: 9, font: { size: 10 } },
+                ticks: {
+                  color: '#94a3b8',
+                  stepSize: maxDist >= 15 ? 2 : 1,
+                  font: { size: 10 },
+                  callback: (v) => `${Number(v)} km`,
+                },
               },
               y: {
+                beginAtZero: true,
                 title: { display: true, text: '標高 (m)', color: '#94a3b8', font: { size: 10 } },
                 grid: { color: 'rgba(255, 255, 255, 0.06)' },
                 ticks: { color: '#94a3b8', font: { size: 10 }, callback: (v) => v + 'm' },
@@ -3725,7 +3802,7 @@ const {
               legend: { display: false },
               tooltip: {
                 callbacks: {
-                  title: (items) => (items[0] ? `${items[0].label} 地点` : ''),
+                  title: (items) => (items[0] ? `${dists[items[0].dataIndex].toFixed(2)} km 地点` : ''),
                   label: (c) => {
                     const idx = c.dataIndex;
                     const ps = paces[idx];
@@ -3753,8 +3830,8 @@ const {
 
     function _aggregateElevSeries(p, binKm) {
       const n = p.dists.length;
+      const totalKm = n ? p.dists[n - 1] : 0;
       if (binKm <= 0 || n < 2) {
-        const labels = p.dists.map((d) => `${Number(d).toFixed(2)} km`);
         const tooltipTitles = p.dists.map((d) => `${Number(d).toFixed(2)} km 地点`);
         const grades = p.dists.map((d, i) => {
           const i0 = Math.max(0, i - 1);
@@ -3766,13 +3843,15 @@ const {
         const fillColors = p.pacesSec.map((ps) => p.colorMapper(ps, 0.42));
         const lineColors = p.pacesSec.map((ps) => p.colorMapper(ps, 0.96));
         return {
-          labels,
+          xs: p.dists,
+          maxDist: totalKm,
           tooltipTitles,
           elevs: p.elevs,
           pacesSec: p.pacesSec,
           hrs: p.hrs,
           grades,
-          elevDeltas: new Array(n).fill(null),
+          elevGains: new Array(n).fill(null),
+          elevLosses: new Array(n).fill(null),
           fillColors,
           lineColors,
           isBinned: false,
@@ -3790,10 +3869,13 @@ const {
             endDist: d,
             startElev: p.elevs[i],
             endElev: p.elevs[i],
+            lastElev: p.elevs[i],
+            gainM: 0,
+            lossM: 0,
             elevSum: 0,
             elevCnt: 0,
-            paceSum: 0,
-            paceCnt: 0,
+            speedSum: 0,
+            speedCnt: 0,
             hrSum: 0,
             hrCnt: 0,
           });
@@ -3801,13 +3883,17 @@ const {
         const b = bins.get(idx);
         b.endDist = d;
         b.endElev = p.elevs[i];
+        const stepDiff = p.elevs[i] - b.lastElev;
+        if (stepDiff > 0) b.gainM += stepDiff;
+        else if (stepDiff < 0) b.lossM += -stepDiff;
+        b.lastElev = p.elevs[i];
         if (p.elevs[i] != null && !isNaN(p.elevs[i])) {
           b.elevSum += p.elevs[i];
           b.elevCnt++;
         }
         if (p.pacesSec[i] != null && p.pacesSec[i] > 120 && p.pacesSec[i] < 900) {
-          b.paceSum += p.pacesSec[i];
-          b.paceCnt++;
+          b.speedSum += 3600 / p.pacesSec[i];
+          b.speedCnt++;
         }
         if (p.hrs[i] != null && !isNaN(p.hrs[i]) && p.hrs[i] > 40) {
           b.hrSum += p.hrs[i];
@@ -3816,26 +3902,29 @@ const {
       }
 
       const sorted = Array.from(bins.values()).sort((a, b) => a.idx - b.idx);
-      const labels = [];
+      const xs = [];
       const tooltipTitles = [];
       const elevs = [];
       const pacesSec = [];
       const hrs = [];
       const grades = [];
-      const elevDeltas = [];
+      const elevGains = [];
+      const elevLosses = [];
 
       sorted.forEach((b, k) => {
-        const rangeStart = (b.idx * binKm).toFixed(binKm < 1 ? 2 : 1);
-        const rangeEnd = Math.min((b.idx + 1) * binKm, p.dists[n - 1]).toFixed(binKm < 1 ? 2 : 1);
-        labels.push(`${rangeEnd} km`);
-        tooltipTitles.push(`${rangeStart} 〜 ${rangeEnd} km 区間`);
+        const rangeStart = b.idx * binKm;
+        const rangeEnd = Math.min((b.idx + 1) * binKm, totalKm);
+        const xVal = Number(((rangeStart + rangeEnd) / 2).toFixed(2));
+        xs.push(xVal);
+        const dec = binKm < 1 ? 2 : 1;
+        tooltipTitles.push(`${rangeStart.toFixed(dec)} 〜 ${rangeEnd.toFixed(dec)} km 区間`);
 
         const avgElev = b.elevCnt ? Number((b.elevSum / b.elevCnt).toFixed(1)) : 0;
-        const avgPace = b.paceCnt ? Math.round(b.paceSum / b.paceCnt) : null;
+        const avgPace = b.speedCnt ? Math.round(3600 / (b.speedSum / b.speedCnt)) : null;
         const avgHr = b.hrCnt ? Math.round(b.hrSum / b.hrCnt) : null;
         const prevElev = k > 0 ? sorted[k - 1].endElev : b.startElev;
         const prevDist = k > 0 ? sorted[k - 1].endDist : b.startDist;
-        const deltaElev = Number((b.endElev - prevElev).toFixed(1));
+        const deltaElev = b.endElev - prevElev;
         const deltaM = (b.endDist - prevDist) * 1000;
         const grade = deltaM > 5 ? (deltaElev / deltaM) * 100 : null;
 
@@ -3843,19 +3932,22 @@ const {
         pacesSec.push(avgPace);
         hrs.push(avgHr);
         grades.push(grade);
-        elevDeltas.push(deltaElev);
+        elevGains.push(Number(b.gainM.toFixed(1)));
+        elevLosses.push(Number(b.lossM.toFixed(1)));
       });
 
       const fillColors = pacesSec.map((ps) => p.colorMapper(ps, 0.42));
       const lineColors = pacesSec.map((ps) => p.colorMapper(ps, 0.96));
       return {
-        labels,
+        xs,
+        maxDist: totalKm,
         tooltipTitles,
         elevs,
         pacesSec,
         hrs,
         grades,
-        elevDeltas,
+        elevGains,
+        elevLosses,
         fillColors,
         lineColors,
         isBinned: true,
@@ -3918,16 +4010,19 @@ const {
       const series = _aggregateElevSeries(p, elevSpeedModalGranKm);
       const hasPace = series.pacesSec.some((v) => v != null && v > 0);
       const hasHr = series.hrs.some((v) => v != null && !isNaN(v));
-      const showDots = series.isBinned && series.labels.length <= 45;
+      const showDots = series.isBinned && series.xs.length <= 45;
+      const isCompact = window.innerWidth < 640;
+      const maxDist = Number((series.maxDist || 10).toFixed(2));
+      const xStep = elevSpeedModalGranKm >= 5 ? 5 : maxDist >= 18 ? 2 : maxDist >= 8 ? 1 : 0.5;
 
       const datasets = [
         {
           label: '標高 (m) ※色＝走行ペース',
-          data: series.elevs,
+          data: series.xs.map((x, i) => ({ x, y: series.elevs[i] })),
           yAxisID: 'y',
           borderWidth: 3,
           tension: series.isBinned ? 0.2 : 0.25,
-          pointRadius: showDots ? 3 : 0,
+          pointRadius: showDots ? 3.5 : 0,
           pointBackgroundColor: (ctx) => series.lineColors[ctx.dataIndex] || '#34d399',
           pointHoverRadius: 6,
           pointHoverBackgroundColor: '#ffffff',
@@ -3941,25 +4036,39 @@ const {
 
       const scales = {
         x: {
+          type: 'linear',
+          min: 0,
+          max: maxDist,
           grid: { color: 'rgba(255, 255, 255, 0.05)' },
-          ticks: { color: '#cbd5e1', maxTicksLimit: series.isBinned ? 24 : 18, font: { size: 11 } },
-          title: { display: true, text: '走行距離 (km)', color: '#94a3b8', font: { size: 11, weight: 'bold' } },
+          ticks: {
+            color: '#cbd5e1',
+            stepSize: xStep,
+            font: { size: isCompact ? 10 : 11 },
+            callback: (v) => `${Number(v)} km`,
+          },
+          title: { display: !isCompact, text: '走行距離 (km)', color: '#94a3b8', font: { size: 11, weight: 'bold' } },
         },
         y: {
           position: 'left',
-          title: { display: true, text: '標高 (m)', color: '#cbd5e1', font: { size: 11, weight: 'bold' } },
+          beginAtZero: true,
+          title: { display: !isCompact, text: '標高 (m)', color: '#cbd5e1', font: { size: 11, weight: 'bold' } },
           grid: { color: 'rgba(255, 255, 255, 0.07)' },
-          ticks: { color: '#cbd5e1', font: { size: 11 }, callback: (v) => v + 'm' },
+          ticks: { color: '#cbd5e1', font: { size: isCompact ? 10 : 11 }, callback: (v) => v + 'm' },
         },
       };
 
       if (elevSpeedModalShowPace && hasPace) {
-        const validPaces = series.pacesSec.filter((v) => v != null && v > 120 && v < 900);
-        const minP = validPaces.length ? Math.max(180, Math.floor((Math.min(...validPaces) - 15) / 10) * 10) : 240;
-        const maxP = validPaces.length ? Math.min(720, Math.ceil((Math.max(...validPaces) + 15) / 10) * 10) : 450;
+        const validPaces = series.pacesSec.filter((v) => v != null && v > 150 && v < 720).sort((a, b) => a - b);
+        const p05 = validPaces.length ? validPaces[Math.floor(validPaces.length * 0.05)] : 270;
+        const p95 = validPaces.length ? validPaces[Math.floor(validPaces.length * 0.95)] : 420;
+        const minP = Math.max(180, Math.floor((p05 - 15) / 10) * 10);
+        const maxP = Math.min(600, Math.ceil((p95 + 20) / 10) * 10);
         datasets.push({
           label: 'ペース (分/km)',
-          data: series.pacesSec,
+          data: series.xs.map((x, i) => ({
+            x,
+            y: series.pacesSec[i] != null ? Math.min(maxP, Math.max(minP, series.pacesSec[i])) : null,
+          })),
           yAxisID: 'yPace',
           borderColor: 'rgba(251, 191, 36, 0.95)',
           backgroundColor: 'transparent',
@@ -3974,22 +4083,25 @@ const {
         scales.yPace = {
           position: 'right',
           reverse: true,
-          suggestedMin: minP,
-          suggestedMax: maxP,
-          title: { display: true, text: 'ペース (上ほど速い)', color: '#fcd34d', font: { size: 11, weight: 'bold' } },
+          min: minP,
+          max: maxP,
+          title: { display: !isCompact, text: 'ペース (上ほど速い)', color: '#fcd34d', font: { size: 11, weight: 'bold' } },
           grid: { drawOnChartArea: false },
           ticks: {
             color: '#fcd34d',
-            font: { size: 11 },
+            font: { size: isCompact ? 10 : 11 },
             callback: (v) => `${_fmtPaceSec(v)}`,
           },
         };
       }
 
       if (elevSpeedModalShowHr && hasHr) {
+        const validHrs = series.hrs.filter((v) => v != null && v > 60 && v < 220);
+        const minHr = validHrs.length ? Math.max(80, Math.floor((Math.min(...validHrs) - 10) / 5) * 5) : 120;
+        const maxHr = validHrs.length ? Math.min(210, Math.ceil((Math.max(...validHrs) + 5) / 5) * 5) : 195;
         datasets.push({
           label: '心拍数 (bpm)',
-          data: series.hrs,
+          data: series.xs.map((x, i) => ({ x, y: series.hrs[i] })),
           yAxisID: 'yHr',
           borderColor: 'rgba(251, 113, 133, 0.92)',
           backgroundColor: 'transparent',
@@ -4004,19 +4116,22 @@ const {
         });
         scales.yHr = {
           position: 'right',
-          title: { display: true, text: '心拍数 (bpm)', color: '#fda4af', font: { size: 11, weight: 'bold' } },
+          suggestedMin: minHr,
+          suggestedMax: maxHr,
+          title: { display: !isCompact, text: '心拍数 (bpm)', color: '#fda4af', font: { size: 11, weight: 'bold' } },
           grid: { drawOnChartArea: false },
-          ticks: { color: '#fda4af', font: { size: 11 }, callback: (v) => v + ' bpm' },
+          ticks: { color: '#fda4af', font: { size: isCompact ? 10 : 11 }, callback: (v) => v + ' bpm' },
         };
       }
 
       elevSpeedModalChart = new Chart(canvas.getContext('2d'), {
         type: 'line',
-        data: { labels: series.labels, datasets },
+        data: { datasets },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          interaction: { mode: 'index', intersect: false },
+          parsing: false,
+          interaction: { mode: 'nearest', axis: 'x', intersect: false },
           scales,
           plugins: {
             legend: { display: false },
@@ -4039,10 +4154,11 @@ const {
                     const tag = g >= 3 ? '🔺急登' : g >= 1 ? '↗上り' : g <= -3 ? '🔻急降下' : g <= -1 ? '↘下り' : '➡平坦';
                     gradeStr = ` (${sign}${g.toFixed(1)}% ${tag})`;
                   }
-                  const delta = series.elevDeltas[i];
-                  const deltaStr = delta != null ? ` [区間高低差 ${delta >= 0 ? '+' : ''}${delta}m]` : '';
+                  const gain = series.elevGains[i];
+                  const loss = series.elevLosses[i];
+                  const glStr = (gain != null && loss != null) ? ` [区間 ▲+${gain}m / ▼-${loss}m]` : '';
                   return [
-                    `⛰️ 標高: ${series.elevs[i]} m${gradeStr}${deltaStr}`,
+                    `⛰️ 標高: ${series.elevs[i]} m${gradeStr}${glStr}`,
                     `⚡ ペース: ${paceText}`,
                     `🫀 心拍: ${hrText}`,
                   ];
@@ -4071,6 +4187,11 @@ const {
       requestAnimationFrame(() => _renderElevSpeedModalChart());
     }
 
+    function openRaceElevSpeedModalFromEl(el) {
+      if (!el) return;
+      openRaceElevSpeedModal(el.dataset.raceId, el.dataset.raceTitle);
+    }
+
     function openRaceElevSpeedModal(raceId, raceTitle) {
       const dataEl = document.getElementById(`race-gps-data-${raceId}`);
       if (!dataEl) return;
@@ -4083,6 +4204,7 @@ const {
       const pts = (data && data.points) || [];
       if (pts.length < 2) return;
 
+      const scale = _computeRaceScale(pts);
       const dists = pts.map((p) => Number(p[2]));
       const elevs = pts.map((p) => (p[5] != null ? Number(p[5]) : 0));
       const pacesSec = pts.map((p) => (p[3] ? Number(p[3]) : null));
@@ -4091,17 +4213,17 @@ const {
       _openElevSpeedModal({
         title: `⛰️ ${raceTitle || '大会コース'} — 標高プロファイル × 速度カラー`,
         legendHtml: `
-          <span class="text-blue-400 font-bold">■ 遅い(上り: 6:20/km〜)</span>
+          <span class="text-blue-400 font-bold">■ 遅い(上り: ${_fmtPaceSec(scale.pSlow)}/km〜)</span>
           <span>➔</span>
-          <span class="text-green-400 font-bold">■ 中間(巡航: 5:35/km)</span>
+          <span class="text-green-400 font-bold">■ 中間(巡航: ${_fmtPaceSec(scale.pMid)}/km)</span>
           <span>➔</span>
-          <span class="text-red-400 font-bold">■ 速い(下り・スパート: 5:00/km〜)</span>
+          <span class="text-red-400 font-bold">■ 速い(下り・スパート: ${_fmtPaceSec(scale.pFast)}/km〜)</span>
         `,
         dists,
         elevs,
         pacesSec,
         hrs,
-        colorMapper: (ps, alpha) => _paceSecToRgba(ps || 335, alpha),
+        colorMapper: (ps, alpha) => _paceSecToRgbaDynamic(ps || scale.pMid, scale, alpha),
       });
     }
 
@@ -4148,7 +4270,7 @@ const {
     });
 
     // ページ初期ロード時のハッシュチェック & クエリパラメータチェック (?act=ID)
-    window.addEventListener('DOMContentLoaded', () => {
+    function _initAppViewOnLoad() {
       filterSchedule('all');
       initRaceRadarCharts();
       const urlParams = new URLSearchParams(window.location.search);
@@ -4169,4 +4291,9 @@ const {
       } else {
         switchView('cockpit');
       }
-    });
+    }
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', _initAppViewOnLoad);
+    } else {
+      _initAppViewOnLoad();
+    }

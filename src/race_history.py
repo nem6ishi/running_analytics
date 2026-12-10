@@ -29,7 +29,7 @@ RACE_RECORDS: List[Dict[str, Any]] = [
         "official_time_str": "--:--:--",
         "official_time_sec": None,
         "weather": "晴時々曇・スタート25.5℃ ➔ 最高27.8〜28.0℃（WBGT厳重警戒）",
-        "shoes": "ゲルニンバス（予定）",
+        "shoes": "GEL-NIMBUS 28（予定）",
         "summary": "11/29ヨロンマラソン完走後の鎖骨骨折（保存療法）により安全最優先で欠場。当日は12月とは思えない最高27.8〜28.0℃の酷暑となり、40回の歴史で史上初の競技途中打ち切り（12:30決定・12:45終了＝グロス3:45:00）となった。出走28,522人中42.195km実完走はわずか702〜703人（約2.5%）、12:20中間点通過の20,074人が特例完走扱い。完全治癒後、2027年シーズンで再挑戦予定。",
         "highlights": [
             "鎖骨骨折（保存療法）の治療と完全復帰を最優先して欠場判断",
@@ -56,7 +56,7 @@ RACE_RECORDS: List[Dict[str, Any]] = [
         "official_time_str": "1:58:02",
         "official_time_sec": 7082,
         "weather": "晴時々曇・17〜21℃・北北西の風 8〜10m/s",
-        "shoes": "ゲルニンバス",
+        "shoes": "GEL-NIMBUS 28",
         "summary": "悪天候による当日早朝移動・強風・コースの7割が坂（獲得標高+193m）というタフな条件をはねのけ、公式記録1時間58分02秒でサブ2を約2分上回る完全達成。2大激坂（+45m/+43m）を心拍一定でやり過ごし、後半5.4kmでキロ20秒加速する圧巻のネガティブスプリット（有酸素デカップリング -0.70%）。",
         "highlights": [
             "公式記録 1:58:02（Garmin実測 21.37km / 1:58:00 / 平均 5:31/km）でサブ2達成",
@@ -79,11 +79,11 @@ RACE_RECORDS: List[Dict[str, Any]] = [
                 "summary": "起伏対応(98)・終盤余力(97)・持久力(96)が突出した完成度。スピード(88)は軽量シューズ＆10kmサブ50強化でさらに伸長可能。",
             },
             "hr_zones": [
-                {"zone": "Z1", "label": "<138", "pct": 0.0, "color": "bg-slate-600"},
-                {"zone": "Z2", "label": "138-147", "pct": 0.2, "color": "bg-emerald-500"},
-                {"zone": "Z3", "label": "148-164", "pct": 1.3, "color": "bg-sky-500"},
-                {"zone": "Z4", "label": "165-176", "pct": 29.3, "color": "bg-amber-500"},
-                {"zone": "Z5", "label": "177-196", "pct": 69.2, "color": "bg-rose-500"},
+                {"zone": "Z1", "label": "<138", "pct": 0.0, "color": "bg-slate-600", "hex": "#475569"},
+                {"zone": "Z2", "label": "138-147", "pct": 0.2, "color": "bg-emerald-500", "hex": "#10b981"},
+                {"zone": "Z3", "label": "148-164", "pct": 1.3, "color": "bg-sky-500", "hex": "#0ea5e9"},
+                {"zone": "Z4", "label": "165-176", "pct": 29.3, "color": "bg-amber-500", "hex": "#f59e0b"},
+                {"zone": "Z5", "label": "177-196", "pct": 69.2, "color": "bg-rose-500", "hex": "#f43f5e"},
             ],
             "fastest_segments": [
                 {"label": "最速 1km (下り)", "value": "4:58", "detail": "Lap 15 (-62m・HR 175)"},
@@ -150,7 +150,7 @@ RACE_RECORDS: List[Dict[str, Any]] = [
             ],
             "operation_log": [
                 {"label": "移動・前日条件", "value": "悪天候欠航により当日05:00臨時便 ➔ 09:50着 ➔ 11:00スタート（タフな当日入り）"},
-                {"label": "気象・ウェア", "value": "晴時々曇 17〜21℃・北北西の強風 8〜10m/s / ゲルニンバス"},
+                {"label": "気象・ウェア", "value": "晴時々曇 17〜21℃・北北西の強風 8〜10m/s / GEL-NIMBUS 28"},
                 {"label": "身体・トラブル", "value": "レース中の右膝違和感ゼロ・エイド立ち止まりゼロ・胃腸トラブルなし"},
                 {"label": "次回への教訓", "value": "当日朝入りでも前夜自宅熟睡＋水泳ピーキングは有効。スタート直後の高心拍対策に深呼吸・3km徹底抑制を継続"},
             ],
@@ -198,7 +198,7 @@ RACE_RECORDS: List[Dict[str, Any]] = [
                 },
                 {
                     "title": "最短コース取り ＆ 軽量反発シューズの伸びしろ",
-                    "desc": "GPS実測21.37km（公認+272m）のインコース取り改善で30〜60秒短縮可能。さらにクッション重視のゲルニンバスから来季に軽量・高反発シューズをレース投入すれば、ハーフ1時間40〜45分切りが射程圏内。",
+                    "desc": "GPS実測21.37km（公認+272m）のインコース取り改善で30〜60秒短縮可能。さらにクッション重視のGEL-NIMBUS 28から来季に軽量・高反発シューズをレース投入すれば、ハーフ1時間40〜45分切りが射程圏内。",
                 },
             ],
         },
@@ -245,6 +245,23 @@ def _extract_race_gps_track(fit_path: Path, max_points: int = 320) -> Optional[D
         if len(raw_pts) < 2:
             return None
 
+        # スタート直後の気圧高度計キャリブレーションスパイク補正 & 海抜マイナスオフセット補正
+        stable_early = [pt[5] for pt in raw_pts if pt[5] is not None and 0.15 <= pt[2] <= 0.35]
+        if stable_early:
+            stable_early_sorted = sorted(stable_early)
+            baseline_start = stable_early_sorted[len(stable_early_sorted) // 2]
+            for pt in raw_pts:
+                if pt[2] < 0.15 and pt[5] is not None and abs(pt[5] - baseline_start) > 8.0:
+                    pt[5] = baseline_start
+        valid_elevs = [pt[5] for pt in raw_pts if pt[5] is not None]
+        if valid_elevs:
+            min_elev = min(valid_elevs)
+            if min_elev < 0.0:
+                offset = -min_elev
+                for pt in raw_pts:
+                    if pt[5] is not None:
+                        pt[5] = round(pt[5] + offset, 1)
+
         # 5kmごとのマイルストーン座標を抽出
         milestones = []
         next_km = 5
@@ -275,7 +292,8 @@ def _extract_race_gps_track(fit_path: Path, max_points: int = 320) -> Optional[D
             "finish": {"lat": raw_pts[-1][0], "lon": raw_pts[-1][1]},
             "total_points": n,
         }
-    except Exception:
+    except Exception as exc:
+        print(f"[race_history] Warning: GPS track extraction failed for {fit_path.name}: {exc}")
         return None
 
 
@@ -286,17 +304,26 @@ def prepare_race_history(
 ) -> Dict[str, Any]:
     """大会履歴データにGarmin実測データを紐付け、サマリー統計と一覧を返す"""
     insight_by_date: Dict[str, Dict[str, Any]] = {}
+    insight_by_id: Dict[Any, Dict[str, Any]] = {}
     if insights:
         for ins in insights:
+            if ins.get("id") is not None:
+                insight_by_id[ins["id"]] = ins
             d_str = ins.get("date")
             if d_str:
-                insight_by_date[d_str] = ins
+                prev = insight_by_date.get(d_str)
+                if prev is None or (ins.get("distance_km") or 0) > (prev.get("distance_km") or 0):
+                    insight_by_date[d_str] = ins
 
     df_by_date: Dict[str, Any] = {}
     if df is not None and not df.empty and "date_str" in df.columns:
         for _, row in df.iterrows():
             d_str = str(row["date_str"])
-            df_by_date[d_str] = row
+            prev_row = df_by_date.get(d_str)
+            cur_dist = float(row["distance_km"]) if pd.notna(row.get("distance_km")) else 0.0
+            prev_dist = float(prev_row["distance_km"]) if (prev_row is not None and pd.notna(prev_row.get("distance_km"))) else -1.0
+            if prev_row is None or cur_dist > prev_dist:
+                df_by_date[d_str] = row
 
     enriched_races: List[Dict[str, Any]] = []
     completed_count = 0
@@ -309,7 +336,7 @@ def prepare_race_history(
 
     for rec in RACE_RECORDS:
         item = dict(rec)
-        ins = insight_by_date.get(rec["date"])
+        ins = insight_by_id.get(rec.get("activity_id")) or insight_by_date.get(rec["date"])
         row = df_by_date.get(rec["date"])
 
         if (ins or row is not None) and rec["status"] == "completed":
