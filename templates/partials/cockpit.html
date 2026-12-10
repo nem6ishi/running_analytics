@@ -36,17 +36,18 @@
         <!-- 🧭 セクション内クイックジャンプバー -->
         <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
           <span class="text-slate-500 mr-1">移動:</span>
-          <a href="#sec-goals" class="px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">🎯 3大目標</a>
+          <a href="#sec-goals" class="px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">🎯 アクティブ目標</a>
           <a href="#sec-latest" class="px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">🔥 直近ラン＆今週予定</a>
           <a href="#sec-heatmap" class="px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">📅 年間カレンダー</a>
           <button type="button" onclick="switchView('races')" class="px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 transition">🏆 大会記録</button>
         </div>
 
-        <!-- 🎯 SECTION 1: 3大種目目標コマンドセンター -->
+        <!-- 🎯 SECTION 1: アクティブ目標コマンドセンター（終了した大会・目標は非表示） -->
         <section id="sec-goals" class="space-y-3 scroll-mt-32">
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="grid grid-cols-1 {% if three_pillars.active_goal_count == 1 %}lg:grid-cols-1{% elif three_pillars.active_goal_count == 2 %}lg:grid-cols-2{% else %}lg:grid-cols-3{% endif %} gap-4">
 
-            <!-- 1. 11/29 ヨロンマラソン (ハーフ・サブ2) -->
+            {% if not three_pillars.half_marathon.is_ended %}
+            <!-- 1. ハーフマラソン目標 -->
             <div class="glass-card rounded-3xl p-5 space-y-3 shadow-2xl border-t-2 border-t-emerald-500/70 relative overflow-hidden flex flex-col justify-between">
               <div class="space-y-3">
                 <div class="flex items-start justify-between gap-2">
@@ -76,7 +77,7 @@
                 <!-- 目標タイム vs 実績/推定タイム -->
                 <div class="grid grid-cols-2 gap-2.5 bg-slate-950/80 p-3 rounded-2xl border border-slate-800/80">
                   <div>
-                    <span class="text-[10px] text-slate-400 block">目標: <strong class="text-emerald-400">サブ2達成</strong></span>
+                    <span class="text-[10px] text-slate-400 block">目標: <strong class="text-emerald-400">{{ three_pillars.half_marathon.target_label }}</strong></span>
                     <div class="text-lg sm:text-xl font-black text-white font-mono tracking-tight mt-0.5">{{ three_pillars.half_marathon.target_time_str }}</div>
                     <span class="text-[10px] text-slate-400 font-mono block">{{ three_pillars.half_marathon.target_pace_str }}</span>
                   </div>
@@ -128,7 +129,10 @@
               </div>
             </div>
 
-            <!-- 2. 12/06 NAHAマラソン (フル・サブ4.5) -->
+            {% endif %}
+
+            {% if not three_pillars.full_marathon.is_ended %}
+            <!-- 2. フルマラソン目標 -->
             <div class="glass-card rounded-3xl p-5 space-y-3 shadow-2xl border-t-2 border-t-sky-500/70 relative overflow-hidden flex flex-col justify-between">
               <div class="space-y-3">
                 <div class="flex items-start justify-between gap-2">
@@ -190,6 +194,8 @@
                 </p>
               </div>
             </div>
+
+            {% endif %}
 
             <!-- 3. 10km 50分切り (サブ50・スピードコア) -->
             <div class="glass-card rounded-3xl p-5 space-y-3 shadow-2xl border-t-2 border-t-rose-500/70 relative overflow-hidden flex flex-col justify-between">
@@ -634,7 +640,7 @@
                   <div class="bg-slate-950/60 border border-slate-800/80 rounded-2xl p-2.5">
                     <span class="inline-flex px-1.5 py-0.2 rounded text-[9px] font-black border {{ vdot_data.paces.m_pace.badge_color }}">M (フル〜ハーフ)</span>
                     <div class="text-xs font-black text-sky-300 mt-1">{{ vdot_data.paces.m_pace.pace_str }}</div>
-                    <p class="text-[9px] text-slate-400 font-sans mt-0.5">ヨロン巡航ベース</p>
+                    <p class="text-[9px] text-slate-400 font-sans mt-0.5">マラソン巡航ベース</p>
                   </div>
                   <div class="bg-slate-950/80 border border-emerald-500/40 rounded-2xl p-2.5 shadow-sm">
                     <span class="inline-flex px-1.5 py-0.2 rounded text-[9px] font-black border {{ vdot_data.paces.t_pace.badge_color }}">T (乳酸閾値LT)</span>
@@ -746,18 +752,10 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800/60 pb-2.5">
               <div>
                 <div class="flex items-center space-x-2">
-                  <h3 class="text-sm font-bold text-slate-200" id="load-chart-title">レース当日までの CTL / ATL / TSB 未来予測シミュレーション</h3>
-                  <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-mono">実線=実績 / 破線=予定消化予測</span>
+                  <h3 class="text-sm font-bold text-slate-200" id="load-chart-title">CTL / ATL / TSB コンディション推移</h3>
+                  <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-mono">体力・疲労・調子バランス</span>
                 </div>
-                {% set y_tsb = training_load.peaking_forecast.yoron.morning_tsb %}
-                {% set n_tsb = training_load.peaking_forecast.naha.morning_tsb %}
-                {% if training_load.peaking_forecast.naha_dns %}
-                <p class="text-[11px] text-slate-400 mt-0.5" id="load-chart-desc">ヨロン完走済・鎖骨治療休養中 ➔ 12/06時点 TSB {{ '+' if n_tsb >= 0 else '' }}{{ n_tsb }} へ回復予測</p>
-                {% elif training_load.peaking_forecast.yoron_completed %}
-                <p class="text-[11px] text-slate-400 mt-0.5" id="load-chart-desc">ヨロン完走済（超回復中）➔ 12/06 NAHA当日朝 TSB {{ '+' if n_tsb >= 0 else '' }}{{ n_tsb }} に着地予測</p>
-                {% else %}
-                <p class="text-[11px] text-slate-400 mt-0.5" id="load-chart-desc">今後の予定メニュー消化時：11/29ヨロン当日朝 TSB {{ '+' if y_tsb >= 0 else '' }}{{ y_tsb }} ➔ 12/06 NAHA当日朝 TSB {{ '+' if n_tsb >= 0 else '' }}{{ n_tsb }} に着地</p>
-                {% endif %}
+                <p class="text-[11px] text-slate-400 mt-0.5" id="load-chart-desc">CTL（長期体力）・ATL（短期疲労）・TSB（フレッシュ度）の推移を可視化</p>
               </div>
               <div class="flex items-center bg-slate-900 border border-slate-800 p-0.5 rounded-xl text-xs font-mono shrink-0">
                 <button type="button" id="btn-load-peaking" onclick="toggleTrainingLoadMode('peaking')" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-white font-bold transition-all shadow-sm">
@@ -998,7 +996,7 @@
                 <div class="flex items-center justify-between border-b border-slate-800/80 pb-2">
                   <div>
                     <span class="text-xs font-black text-white flex items-center gap-1.5"><span>👟</span> 現役ギア寿命 ＆ 2大レース残量予測トラッカー</span>
-                    <span class="text-[10px] text-slate-400">寿命上限 600km に対する現在地とヨロン・NAHA完走時点の余力</span>
+                    <span class="text-[10px] text-slate-400">寿命上限 600km に対する現在地と残り走行余力</span>
                   </div>
                 </div>
                 {% if gear_stats %}
@@ -1032,28 +1030,18 @@
                     </div>
 
                     {% if not gear.is_retired %}
-                    <!-- 現役シューズ: 2大レース投入マイルストーン予測ゲージ -->
+                    <!-- 現役シューズ: 寿命ゲージ -->
                     <div class="space-y-1.5 pt-1">
                       <div class="flex justify-between text-[11px] font-mono">
                         <span class="text-emerald-400 font-black">現在: {{ gear.total_distance_km }}km ({{ gear.lifespan_pct }}%)</span>
                         <span class="text-slate-300">残り寿命 <strong class="text-white">{{ gear.remaining_km }}km</strong> / {{ gear.lifespan_km }}km</span>
                       </div>
-                      <div class="w-full bg-slate-900 rounded-full h-3 p-0.5 border border-slate-800 overflow-hidden flex relative" title="緑:現在({{ gear.total_distance_km }}km) / 黄:ヨロン出走時({{ gear.yoron_proj_km }}km) / 青:NAHA完走後({{ gear.naha_finish_km }}km)">
-                        <div class="h-full bg-emerald-400 rounded-l-full" style="width: {{ gear.lifespan_pct }}%;"></div>
-                        <div class="h-full bg-amber-400/85" style="width: 9.1%;"></div>
-                        <div class="h-full bg-sky-400/85 rounded-r-full" style="width: 11.4%;"></div>
+                      <div class="w-full bg-slate-900 rounded-full h-3 p-0.5 border border-slate-800 overflow-hidden">
+                        <div class="h-full bg-emerald-400 rounded-full" style="width: {{ gear.lifespan_pct }}%;"></div>
                       </div>
-                      <div class="grid grid-cols-2 gap-2 pt-1 font-mono text-[10px]">
-                        <div class="bg-amber-950/25 border border-amber-500/30 rounded-xl p-2">
-                          <span class="text-amber-300 font-sans font-bold block">{% if three_pillars.half_marathon.is_completed %}👑 11/29 ヨロン完走済{% else %}🏁 11/29 ヨロン出走時{% endif %}</span>
-                          <span class="text-white font-bold">{% if three_pillars.half_marathon.is_completed %}実走完了 {{ gear.total_distance_km }} km{% else %}推定 {{ gear.yoron_proj_km }} km{% endif %} <span class="text-amber-300">({% if three_pillars.half_marathon.is_completed %}{{ gear.lifespan_pct }}{% else %}{{ gear.yoron_proj_pct }}{% endif %}%)</span></span>
-                          <span class="text-[9px] text-slate-400 font-sans block">反発・衝撃吸収の最高潮スイートスポット</span>
-                        </div>
-                        <div class="bg-sky-950/25 border border-sky-500/30 rounded-xl p-2">
-                          <span class="text-sky-300 font-sans font-bold block">👑 12/06 NAHA完走後</span>
-                          <span class="text-white font-bold">推定 {{ gear.naha_finish_km }} km <span class="text-sky-300">({{ gear.naha_finish_pct }}%)</span></span>
-                          <span class="text-[9px] text-slate-400 font-sans block">2大会完走後も残り {{ gear.post_naha_remaining_km }}km (寿命{{ gear.est_retire_period }})</span>
-                        </div>
+                      <div class="flex justify-between text-[10px] font-mono text-slate-400">
+                        <span>反発・衝撃吸収のスイートスポット</span>
+                        <span>推定交換目安: {{ gear.est_retire_period }}</span>
                       </div>
                     </div>
                     {% else %}

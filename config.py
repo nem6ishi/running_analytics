@@ -15,15 +15,16 @@ TARGET_TIME_SEC: int = 3000          # 50分00秒 = 3000秒
 TARGET_PACE_SEC: float = 300.0       # 5:00/km = 300.0秒/km
 TARGET_LABEL: str = "10km 50分切り (サブ50)"
 
-# 2. ハーフマラソン目標: 2026/11/29 ヨロンマラソン (サブ2: 1:59:59 固定目標)
-HALF_RACE_NAME: str = "ヨロンマラソン (ハーフ)"
-HALF_RACE_DATE: str = "2026-11-29"
+# 2. ハーフマラソン目標: 2027年11月 ヨロンマラソン (平均5:00/km / 1:45:30 固定目標)
+HALF_RACE_NAME: str = "2027 ヨロンマラソン (ハーフ)"
+HALF_RACE_DATE: str = "2027-11-28"
 HALF_DISTANCE_KM: float = 21.0975
-HALF_TARGET_TIME_SEC: int = 7199     # 1時間59分59秒 (サブ2固定目標)
-HALF_OPTIMAL_TIME_SEC: int = 7199    # 1時間59分59秒
-HALF_TARGET_PACE_SEC: float = 341.2  # 5:41/km (1:59:59平均5:41/km・巡航5:35〜5:40/km)
-HALF_TARGET_LABEL: str = "サブ2 (1:59:59)"
-HALF_OFFICIAL_TIME_STR: str = "1:58:02"  # 2026/11/29 ヨロンマラソン公式記録 (サブ2達成)
+HALF_TARGET_TIME_SEC: int = 6330     # 1時間45分30秒 (平均5:00/km 固定目標)
+HALF_OPTIMAL_TIME_SEC: int = 6330    # 1時間45分30秒
+HALF_TARGET_PACE_SEC: float = 300.0  # 5:00/km (平坦巡航 4:55/km)
+HALF_TARGET_PACE_STR: str = "5:00"
+HALF_TARGET_LABEL: str = "5:00/km (1:45:30)"
+HALF_OFFICIAL_TIME_STR: str = ""
 
 # 3. フルマラソン目標: 2026/12/06 NAHAマラソン (サブ4.5: 4:29:59 固定目標)
 FULL_RACE_NAME: str = "NAHAマラソン (フル)"

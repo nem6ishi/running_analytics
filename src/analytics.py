@@ -802,31 +802,23 @@ def compute_form_evolution(df: pd.DataFrame) -> Dict[str, Any]:
             "badge": z_badge,
         })
 
-    # 3大目標に対する「ピッチ × 歩幅」黄金マトリクス
+    # アクティブ目標に対する「ピッチ × 歩幅」黄金マトリクス
     target_matrix = [
         {
-            "goal": "🎯 10km サブ50",
+            "goal": "🎯 10km サブ50 (50:00)",
             "target_pace": "4:58/km (201.3m/分)",
-            "combo_primary": "176 spm × 1.14 m",
-            "combo_alt": "178 spm × 1.13 m",
+            "combo_primary": "178 spm × 1.13 m",
+            "combo_alt": "180 spm × 1.12 m",
             "status_badge": "bg-rose-500/20 text-rose-300 border-rose-500/40",
-            "status_text": "⚡ 歩幅あと+8cmで完全到達（流し＆交代走で拡大中）",
+            "status_text": "⚡ 歩幅あと+8〜9cm（流し＆1km交代走でエコノミー強化）",
         },
         {
-            "goal": "🏁 ヨロンハーフ サブ2",
-            "target_pace": "5:32/km (180.7m/分)",
-            "combo_primary": "174 spm × 1.04 m",
-            "combo_alt": "176 spm × 1.03 m",
+            "goal": "🏁 2027 ヨロンハーフ (1:45:30)",
+            "target_pace": "5:00/km (200.0m/分)",
+            "combo_primary": "180 spm × 1.11 m",
+            "combo_alt": "178 spm × 1.12 m",
             "status_badge": "bg-emerald-500/20 text-emerald-300 border-emerald-500/40",
-            "status_text": "✅ 現在のLT巡航フォーム（175.7spm × 1.04m）で100%完全習得済み！",
-        },
-        {
-            "goal": "👑 NAHAフル サブ4.5",
-            "target_pace": "6:10/km (162.2m/分)",
-            "combo_primary": "170 spm × 0.96 m",
-            "combo_alt": "172 spm × 0.94 m",
-            "status_badge": "bg-sky-500/20 text-sky-300 border-sky-500/40",
-            "status_text": "✅ 現在のMペースフォーム（172.4spm × 0.98m）で余裕巡航可能！",
+            "status_text": "🎯 2026実績(177.2spm × 1.02m)から1歩+9cm伸長で制圧",
         },
     ]
 
@@ -1080,51 +1072,57 @@ def compute_three_pillars(
     else:
         long_run_summary = f"最長 {max_dist_km}km"
 
-    # ハーフ実績検出 (11/29 ヨロンマラソン完走判定)
+    # ハーフ実績検出 & 終了判定
     half_act = next((a for a in insights if a.get("date") == HALF_RACE_DATE), None)
     half_is_completed = half_act is not None
+    half_is_ended = (ref_date > half_dt) or half_is_completed
 
-    # ハーフ進捗率 (2時間20分=8400秒を0%、1時間58分=7080秒を100%としてスケーリング)
+    # ハーフ進捗率
     est_half_sec = float(half_pred.get("time_sec", 7000))
     half_gap_sec = est_half_sec - HALF_TARGET_TIME_SEC
     if half_is_completed:
-        half_status = "👑 サブ2完全達成！"
+        half_status = "👑 目標完全達成！"
         half_badge = "bg-amber-500/20 text-amber-300 border-amber-500/40"
-        half_strategy_note = "強風＆+193m激坂コースで後半ネガティブスプリット（Lap21 5:02 ➔ ラスト4:39/km）・後半EF上昇(-0.70%)で完勝！"
+        half_strategy_note = "完走達成済み（詳細は大会記録タブを参照）"
     elif half_gap_sec <= 0:
-        half_status = f"サブ2圏内 ({seconds_to_time_str(abs(int(half_gap_sec)))} 余裕)"
+        half_status = f"目標圏内 ({seconds_to_time_str(abs(int(half_gap_sec)))} 余裕)"
         half_badge = "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
-        half_strategy_note = "0-3km アップ(5:50) → 4-18km 巡航(5:38/HR165-172) → 19-21km 粘り(5:35)"
+        half_strategy_note = "0-3km アップ(5:15) ➔ 平坦巡航 4:55/km ➔ 激坂温存＆下り4:35回収で 1:45:30 制圧"
     else:
-        half_status = f"サブ2まであと {seconds_to_time_str(int(half_gap_sec))}"
+        half_status = f"目標まであと {seconds_to_time_str(int(half_gap_sec))}"
         half_badge = "bg-amber-500/20 text-amber-300 border-amber-500/40"
-        half_strategy_note = "0-3km アップ(5:50) → 4-18km 巡航(5:38/HR165-172) → 19-21km 粘り(5:35)"
+        half_strategy_note = "春に10kmサブ50＆中間ハーフ1:50〜52 ➔ 秋に10km46〜47分台＆LT 4:45〜4:55/kmへ引き上げ"
     half_reach_pct = min(100.0, max(15.0, round((max_dist_km / HALF_DISTANCE_KM) * 100.0, 1)))
 
-    # フル進捗率 (距離到達率 + VDOT持久力)
+    # フル進捗率 & 終了判定
     full_is_dns = (FULL_RACE_STATUS == "dns")
+    full_is_ended = (ref_date > full_dt) or full_is_dns
     est_full_sec = float(full_pred.get("time_sec", 15000))
     full_gap_sec = est_full_sec - FULL_TARGET_TIME_SEC
     if full_is_dns:
-        full_status = "🩹 欠場（治療専念）"
+        full_status = "🩹 欠場"
         full_badge = "bg-slate-800 text-slate-300 border-slate-700"
-        full_strategy_note = "鎖骨骨折（保存療法）の完全治癒を最優先。12/9受診 ➔ 1月中旬〜月末ジョグ復帰 ➔ 2027年大会でリベンジ！"
+        full_strategy_note = "欠場済み（詳細は大会記録タブを参照）"
     elif full_gap_sec <= 0:
         full_status = f"VDOT理論値クリア (脚作り {round((max_dist_km / 30.0) * 100)}%)"
         full_badge = "bg-sky-500/20 text-sky-300 border-sky-500/40"
-        full_strategy_note = "最高27℃暑熱戦！0-3km 6:40-6:45 → 4-35km 心拍150-156bpm厳守(6:18-6:23)＋全エイド給水＆かけ水徹底"
+        full_strategy_note = "イーブンペース＆補給徹底で目標達成を狙う"
     else:
         full_status = f"あと {seconds_to_time_str(int(full_gap_sec))} 短縮"
         full_badge = "bg-amber-500/20 text-amber-300 border-amber-500/40"
-        full_strategy_note = "最高27℃暑熱戦！0-3km 6:40-6:45 → 4-35km 心拍150-156bpm厳守(6:18-6:23)＋全エイド給水＆かけ水徹底"
+        full_strategy_note = "ロング走と有酸素ベース構築で持久力を底上げ"
     full_dist_pct = min(100.0, round((max_dist_km / FULL_DISTANCE_KM) * 100.0, 1))
+
+    active_goal_count = 1 + (0 if half_is_ended else 1) + (0 if full_is_ended else 1)
 
     return {
         "ref_date": ref_date.strftime("%Y-%m-%d"),
+        "active_goal_count": active_goal_count,
         "half_marathon": {
             "race_name": HALF_RACE_NAME,
-            "race_date": "2026.11.29 (日)",
+            "race_date": "2027.11月下旬予定",
             "is_completed": half_is_completed,
+            "is_ended": half_is_ended,
             "official_time_str": HALF_OFFICIAL_TIME_STR if half_is_completed else None,
             "actual_dist_km": half_act["distance_km"] if half_is_completed else None,
             "actual_pace_str": half_act["pace_str"] if half_is_completed else None,
@@ -1135,8 +1133,8 @@ def compute_three_pillars(
             "available_days": available_days_to_half,
             "est_sessions_left": est_sessions_to_half,
             "target_label": HALF_TARGET_LABEL,
-            "target_time_str": "1:59:59",
-            "target_pace_str": "5:41 /km (巡航 5:35〜5:40)",
+            "target_time_str": seconds_to_time_str(HALF_TARGET_TIME_SEC),
+            "target_pace_str": "5:00 /km (平坦巡航 4:55)",
             "est_time_str": half_pred.get("time_str", "--"),
             "est_pace_str": half_pred.get("pace_str", "--"),
             "sustained_pace_km": max_half_pace_km,
@@ -1150,6 +1148,7 @@ def compute_three_pillars(
             "race_name": FULL_RACE_NAME,
             "race_date": "2026.12.06 (日)",
             "is_dns": full_is_dns,
+            "is_ended": full_is_ended,
             "days_left": days_to_full,
             "target_label": FULL_TARGET_LABEL,
             "target_time_str": "4:29:59",
