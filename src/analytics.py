@@ -513,7 +513,7 @@ def compute_gear_stats(df: pd.DataFrame, lifespan_km: float = 600.0) -> List[Dic
         remaining_km = max(0.0, round(lifespan_km - total_dist, 1))
         needs_replacement = total_dist >= lifespan_km
 
-        is_retired = shoe_name in ["ウエーブライダー GTX 2"]
+        is_retired = shoe_name in ["WAVE RIDER GTX 2", "ウエーブライダー GTX 2"]
 
         if is_retired:
             status_label = "廃棄済み (普段履き併用で寿命全う)"
