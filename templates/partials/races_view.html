@@ -152,13 +152,22 @@
             <!-- 標高プロファイル × 速度カラー 連動チャート -->
             <div class="pt-3 border-t border-slate-800/80 space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-[11px] font-black text-slate-200">⛰️ 標高プロファイル × 速度カラー（山の色＝その地点のペース）</span>
+                <button type="button" onclick="openRaceElevSpeedModal('{{ race.id }}', '{{ race.name }}（{{ race.date }}）')"
+                  class="text-left text-[11px] font-black text-slate-200 hover:text-emerald-300 transition inline-flex items-center gap-1.5">
+                  <span>⛰️ 標高プロファイル × 速度カラー（山の色＝その地点のペース）</span>
+                  <span class="px-1.5 py-0.5 rounded-md bg-slate-800/90 border border-slate-700 text-[10px] font-bold text-emerald-300">🔍 拡大</span>
+                </button>
                 <span class="text-[10px] font-mono text-slate-400">
                   <span class="text-blue-400 font-bold">■ 遅い(上り)</span> ➔ <span class="text-green-400 font-bold">■ 中間(巡航)</span> ➔ <span class="text-red-400 font-bold">■ 速い(下り・スパート)</span>
                 </span>
               </div>
-              <div class="relative h-44 sm:h-52 w-full bg-slate-900/60 rounded-xl p-2 border border-slate-800/70">
+              <div onclick="openRaceElevSpeedModal('{{ race.id }}', '{{ race.name }}（{{ race.date }}）')"
+                title="クリックして拡大表示"
+                class="group relative h-44 sm:h-52 w-full bg-slate-900/60 rounded-xl p-2 border border-slate-800/70 hover:border-emerald-500/50 cursor-pointer transition">
                 <canvas class="race-elev-speed-chart" id="race-elev-speed-chart-{{ race.id }}" data-race-id="{{ race.id }}"></canvas>
+                <span class="pointer-events-none absolute top-2 right-2.5 px-2 py-0.5 rounded-md bg-slate-950/80 border border-slate-700/80 text-[10px] font-bold text-slate-300 group-hover:text-emerald-300 group-hover:border-emerald-500/50 transition">
+                  🔍 クリックで拡大
+                </span>
               </div>
             </div>
           </div>

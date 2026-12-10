@@ -398,11 +398,15 @@ const {
 
               <!-- Panel B: 標高プロファイル × 速度カラー -->
               <div id="act-chart-panel-elev" class="space-y-2 hidden">
-                <div class="w-full h-72 sm:h-80 relative bg-slate-950/60 rounded-2xl p-2 border border-slate-800/60 shadow-inner">
+                <div onclick="openActivityElevSpeedModal()" title="クリックして拡大表示"
+                  class="group w-full h-72 sm:h-80 relative bg-slate-950/60 rounded-2xl p-2 border border-slate-800/60 hover:border-emerald-500/50 shadow-inner cursor-pointer transition">
                   <canvas id="elevSpeedChart"></canvas>
+                  <span class="pointer-events-none absolute top-2.5 right-3 px-2 py-0.5 rounded-md bg-slate-950/80 border border-slate-700/80 text-[10px] font-bold text-slate-300 group-hover:text-emerald-300 group-hover:border-emerald-500/50 transition">
+                    🔍 クリックで拡大
+                  </span>
                 </div>
                 <div class="text-[10px] text-slate-500 flex flex-wrap justify-between gap-1 font-mono px-1">
-                  <span>※標高プロファイルの輪郭と塗りつぶし色で、その地点の走行速度（ペース）を表現</span>
+                  <span>※標高プロファイルの輪郭と塗りつぶし色で、その地点の走行速度（ペース）を表現（クリックで拡大）</span>
                   <span><span class="text-blue-400 font-bold">■ 遅い</span> ➔ <span class="text-green-400 font-bold">■ 中間</span> ➔ <span class="text-red-400 font-bold">■ 速い</span></span>
                 </div>
               </div>
@@ -815,6 +819,29 @@ const {
       }
 
       const labels = dists.map((d) => `${d} km`);
+      window._currentActElevModalData = {
+        title: `⛰️ ${act.date || ''} ${act.title || 'ランニング'} — 標高プロファイル × 速度カラー`,
+        legendHtml: `
+          <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-blue-400">遅: ${kmhToPace(minSpd)}/km (${minSpd.toFixed(1)}km/h)</span>
+          <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-green-400">中: ${kmhToPace(midSpd)}/km</span>
+          <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-red-400">速: ${kmhToPace(maxSpd)}/km (${maxSpd.toFixed(1)}km/h)</span>
+        `,
+        labels,
+        elevs: alts,
+        fillColors,
+        lineColors,
+        hrs,
+        tooltipBuilder: (i) => {
+          const spd = speeds[i] != null ? `${Number(speeds[i]).toFixed(1)} km/h` : '--';
+          const pace = pacesStr[i] || kmhToPace(speeds[i]);
+          const hr = hrs[i] != null ? `${hrs[i]} bpm` : '--';
+          return [
+            `標高: ${alts[i]} m`,
+            `ペース: ${pace} /km (${spd})`,
+            `心拍: ${hr}`,
+          ];
+        },
+      };
       elevSpeedChart = new Chart(ctx, {
         type: 'line',
         data: {
@@ -3723,6 +3750,206 @@ const {
         });
       });
     }
+
+    let elevSpeedModalChart = null;
+    let elevSpeedModalPayload = null;
+    let elevSpeedModalShowHr = false;
+
+    function _renderElevSpeedModalChart() {
+      const canvas = document.getElementById('elev-speed-modal-canvas');
+      if (!canvas || !elevSpeedModalPayload || typeof Chart === 'undefined') return;
+      if (elevSpeedModalChart) {
+        elevSpeedModalChart.destroy();
+        elevSpeedModalChart = null;
+      }
+      const p = elevSpeedModalPayload;
+      const hasHr = Array.isArray(p.hrs) && p.hrs.some((v) => v != null && !isNaN(v));
+      const hrBtn = document.getElementById('elev-modal-hr-btn');
+      if (hrBtn) {
+        hrBtn.classList.toggle('hidden', !hasHr);
+        if (elevSpeedModalShowHr && hasHr) {
+          hrBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold border border-rose-500/60 bg-rose-500/20 text-rose-200 transition';
+          hrBtn.textContent = '🫀 心拍表示中 (ON)';
+        } else {
+          hrBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-700 bg-slate-900 text-slate-300 hover:text-white hover:border-rose-500/50 transition';
+          hrBtn.textContent = '🫀 心拍を重ねる';
+        }
+      }
+
+      const datasets = [
+        {
+          label: '標高 (m) ※色＝走行ペース',
+          data: p.elevs,
+          yAxisID: 'y',
+          borderWidth: 3,
+          tension: 0.25,
+          pointRadius: 0,
+          pointHoverRadius: 6,
+          pointHoverBackgroundColor: '#ffffff',
+          fill: 'origin',
+          backgroundColor: (ctx) => _buildHorizontalColorGradient(ctx.chart, p.fillColors),
+          segment: {
+            borderColor: (ctx) => p.lineColors[ctx.p1DataIndex] || '#34d399',
+          },
+        },
+      ];
+
+      const scales = {
+        x: {
+          grid: { color: 'rgba(255, 255, 255, 0.05)' },
+          ticks: { color: '#cbd5e1', maxTicksLimit: 18, font: { size: 11 } },
+          title: { display: true, text: '走行距離 (km)', color: '#94a3b8', font: { size: 11, weight: 'bold' } },
+        },
+        y: {
+          position: 'left',
+          title: { display: true, text: '標高 (m)', color: '#cbd5e1', font: { size: 11, weight: 'bold' } },
+          grid: { color: 'rgba(255, 255, 255, 0.07)' },
+          ticks: { color: '#cbd5e1', font: { size: 11 }, callback: (v) => v + 'm' },
+        },
+      };
+
+      if (elevSpeedModalShowHr && hasHr) {
+        datasets.push({
+          label: '心拍数 (bpm)',
+          data: p.hrs,
+          yAxisID: 'yHr',
+          borderColor: 'rgba(251, 113, 133, 0.9)',
+          backgroundColor: 'transparent',
+          borderWidth: 2,
+          borderDash: [4, 3],
+          tension: 0.25,
+          pointRadius: 0,
+          pointHoverRadius: 5,
+          pointHoverBackgroundColor: '#fb7185',
+          fill: false,
+        });
+        scales.yHr = {
+          position: 'right',
+          title: { display: true, text: '心拍数 (bpm)', color: '#fda4af', font: { size: 11, weight: 'bold' } },
+          grid: { drawOnChartArea: false },
+          ticks: { color: '#fda4af', font: { size: 11 }, callback: (v) => v + ' bpm' },
+        };
+      }
+
+      elevSpeedModalChart = new Chart(canvas.getContext('2d'), {
+        type: 'line',
+        data: { labels: p.labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          scales,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              padding: 12,
+              titleFont: { size: 13, weight: 'bold' },
+              bodyFont: { size: 12 },
+              callbacks: {
+                title: (items) => (items[0] ? `${items[0].label} 地点` : ''),
+                label: (c) => {
+                  if (c.datasetIndex !== 0) return null;
+                  return p.tooltipBuilder(c.dataIndex);
+                },
+              },
+            },
+          },
+        },
+      });
+    }
+
+    function _openElevSpeedModal(payload) {
+      const modal = document.getElementById('elev-speed-modal');
+      if (!modal || !payload) return;
+      elevSpeedModalPayload = payload;
+      elevSpeedModalShowHr = false;
+      const titleEl = document.getElementById('elev-modal-title');
+      const legendEl = document.getElementById('elev-modal-legend');
+      if (titleEl) titleEl.textContent = payload.title;
+      if (legendEl) legendEl.innerHTML = payload.legendHtml || '';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      requestAnimationFrame(() => _renderElevSpeedModalChart());
+    }
+
+    function openRaceElevSpeedModal(raceId, raceTitle) {
+      const dataEl = document.getElementById(`race-gps-data-${raceId}`);
+      if (!dataEl) return;
+      let data = null;
+      try {
+        data = JSON.parse(dataEl.textContent || '{}');
+      } catch (e) {
+        return;
+      }
+      const pts = (data && data.points) || [];
+      if (pts.length < 2) return;
+
+      const labels = pts.map((p) => `${p[2]} km`);
+      const elevs = pts.map((p) => (p[5] != null ? p[5] : 0));
+      const paces = pts.map((p) => p[3] || 335);
+      const hrs = pts.map((p) => p[4]);
+      const fillColors = paces.map((ps) => _paceSecToRgba(ps, 0.42));
+      const lineColors = paces.map((ps) => _paceSecToRgba(ps, 0.96));
+
+      _openElevSpeedModal({
+        title: `⛰️ ${raceTitle || '大会コース'} — 標高プロファイル × 速度カラー`,
+        legendHtml: `
+          <span class="text-blue-400 font-bold">■ 遅い(上り: 6:20/km〜)</span>
+          <span>➔</span>
+          <span class="text-green-400 font-bold">■ 中間(巡航: 5:35/km)</span>
+          <span>➔</span>
+          <span class="text-red-400 font-bold">■ 速い(下り・スパート: 5:00/km〜)</span>
+        `,
+        labels,
+        elevs,
+        fillColors,
+        lineColors,
+        hrs,
+        tooltipBuilder: (idx) => {
+          const ps = paces[idx];
+          const kmh = ps > 0 ? (3600 / ps).toFixed(1) : '--';
+          const hr = hrs[idx] != null ? `${hrs[idx]} bpm` : '--';
+          return [
+            `標高: ${elevs[idx]} m`,
+            `ペース: ${_fmtPaceSec(ps)} /km (${kmh} km/h)`,
+            `心拍: ${hr}`,
+          ];
+        },
+      });
+    }
+
+    function openActivityElevSpeedModal() {
+      if (window._currentActElevModalData) {
+        _openElevSpeedModal(window._currentActElevModalData);
+      }
+    }
+
+    function toggleElevModalHr() {
+      elevSpeedModalShowHr = !elevSpeedModalShowHr;
+      _renderElevSpeedModalChart();
+    }
+
+    function closeElevSpeedModal() {
+      const modal = document.getElementById('elev-speed-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+      if (elevSpeedModalChart) {
+        elevSpeedModalChart.destroy();
+        elevSpeedModalChart = null;
+      }
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const modal = document.getElementById('elev-speed-modal');
+        if (modal && !modal.classList.contains('hidden')) {
+          closeElevSpeedModal();
+        }
+      }
+    });
 
     // ページ初期ロード時のハッシュチェック & クエリパラメータチェック (?act=ID)
     window.addEventListener('DOMContentLoaded', () => {
