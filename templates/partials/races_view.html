@@ -139,10 +139,26 @@
           {% endif %}
           {% endif %}
 
-          <!-- DNSカード用（総評 ＋ 公式サバイバルデータ3チップ） -->
+          <!-- DNSカード用（総評 ＋ 観点別レビュー ＋ 公式サバイバルデータ3チップ） -->
           {% if race.status != 'completed' %}
           <div class="space-y-3">
-            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">{{ race.summary }}</p>
+            <div class="bg-slate-950/60 border border-slate-800/80 rounded-2xl p-4 space-y-2.5">
+              <h4 class="text-xs font-black text-slate-200">📝 大会総評</h4>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">{{ race.summary }}</p>
+              {% if race.review_points %}
+              <ul class="space-y-2 pt-1 border-t border-slate-800/70">
+                {% for rp in race.review_points %}
+                <li class="flex items-start gap-2 text-xs text-slate-300 leading-relaxed">
+                  <span class="shrink-0 mt-0.5">{{ rp.icon }}</span>
+                  <div>
+                    <span class="font-bold text-slate-100">{{ rp.angle }}：</span>
+                    <span>{{ rp.text }}</span>
+                  </div>
+                </li>
+                {% endfor %}
+              </ul>
+              {% endif %}
+            </div>
             {% if race.dns_facts %}
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {% for f in race.dns_facts %}
@@ -217,11 +233,27 @@
           {% if race.detailed_report %}
           {% set dr = race.detailed_report %}
 
-          <!-- Block 3: 総評（3行凝縮） ＋ 4大プロ指標 -->
+          <!-- Block 3: 大会総評（観点別レビュー） ＋ 4大プロ指標 -->
           <div class="space-y-3">
-            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed bg-slate-950/60 border border-slate-800/80 rounded-2xl px-4 py-3">
-              {{ race.summary }}
-            </p>
+            <div class="bg-slate-950/65 border border-slate-800/80 rounded-2xl p-4 sm:p-5 space-y-3">
+              <div class="space-y-1.5">
+                <h4 class="text-xs font-black text-slate-200 tracking-wider">📝 大会総評（観点別レビュー）</h4>
+                <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">{{ race.summary }}</p>
+              </div>
+              {% if race.review_points %}
+              <ul class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-slate-800/80">
+                {% for rp in race.review_points %}
+                <li class="bg-slate-900/60 border border-slate-800/70 rounded-xl p-3 flex items-start gap-2.5 text-xs text-slate-300 leading-relaxed">
+                  <span class="text-base shrink-0 leading-none mt-0.5">{{ rp.icon }}</span>
+                  <div class="space-y-0.5">
+                    <span class="font-black text-slate-100 block">{{ rp.angle }}</span>
+                    <p class="text-[11px] sm:text-xs text-slate-300 leading-relaxed">{{ rp.text }}</p>
+                  </div>
+                </li>
+                {% endfor %}
+              </ul>
+              {% endif %}
+            </div>
             {% if dr.key_metrics %}
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               {% for km in dr.key_metrics %}
