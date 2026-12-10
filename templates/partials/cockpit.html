@@ -419,7 +419,7 @@
                     <h3 class="text-sm font-black text-white tracking-tight mt-0.5">{{ training_roadmap.current_week.title }}</h3>
                   </div>
                 </div>
-                <button type="button" onclick="switchView('schedule')" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-amber-500/15 hover:bg-amber-500 text-amber-300 hover:text-slate-950 border border-amber-500/30 transition flex items-center space-x-1 shrink-0" title="全42日間の通し予定表を見る">
+                <button type="button" onclick="switchView('schedule')" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-amber-500/15 hover:bg-amber-500 text-amber-300 hover:text-slate-950 border border-amber-500/30 transition flex items-center space-x-1 shrink-0" title="練習予定表を見る">
                   <span>全日程の予定表</span>
                   <span>→</span>
                 </button>
@@ -482,9 +482,9 @@
               </div>
             </div>
 
-            <!-- 全6週間ロードマップ・本番スプリット表への誘導フッター -->
+            <!-- 練習予定表・目標ペース早見表への誘導フッター -->
             <button type="button" onclick="switchView('schedule')" class="w-full text-left bg-slate-950/70 hover:bg-slate-900 rounded-2xl border border-slate-800/80 hover:border-amber-500/40 px-3.5 py-2.5 text-xs text-slate-300 transition flex items-center justify-between group">
-              <span>🗺️ 全6週間ロードマップ・本番5km毎スプリット表を見る</span>
+              <span>📅 週間スケジュール・目標ペース早見表を見る</span>
               <span class="text-amber-400 font-bold group-hover:translate-x-0.5 transition-transform">練習予定タブ →</span>
             </button>
           </div>
@@ -766,7 +766,7 @@
               </div>
               <div class="flex items-center bg-slate-900 border border-slate-800 p-0.5 rounded-xl text-xs font-mono shrink-0">
                 <button type="button" id="btn-load-peaking" onclick="toggleTrainingLoadMode('peaking')" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-white font-bold transition-all shadow-sm">
-                  🎯 未来予測 (〜12/6)
+                  🎯 未来予測 (+14日)
                 </button>
                 <button type="button" id="btn-load-all" onclick="toggleTrainingLoadMode('all')" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition-all">
                   📅 全期間実績

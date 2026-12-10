@@ -123,7 +123,7 @@ def compute_training_load(
     # =========================================================================
     future_workout_plan = {}
 
-    sim_end_dt = datetime(2026, 12, 8).date()
+    sim_end_dt = end_dt + timedelta(days=14)
     window_start_dt = max(start_dt, end_dt - timedelta(days=25))
 
     # window_start_dt から end_dt までの実績スライスを取得
@@ -231,6 +231,16 @@ def compute_training_load(
 
         sim_curr += timedelta(days=1)
 
+    from config import HALF_RACE_DATE, FULL_RACE_DATE, FULL_RACE_STATUS
+    active_race_dates: List[str] = []
+    for r_d, is_dns in [(HALF_RACE_DATE, False), (FULL_RACE_DATE, FULL_RACE_STATUS == "dns")]:
+        if r_d and not is_dns:
+            try:
+                if datetime.strptime(r_d, "%Y-%m-%d").date() >= end_dt:
+                    active_race_dates.append(r_d)
+            except ValueError:
+                pass
+
     peaking_forecast = {
         "dates": peaking_dates,
         "actual_ctl": peaking_actual_ctl,
@@ -240,10 +250,12 @@ def compute_training_load(
         "pred_atl": peaking_pred_atl,
         "pred_tsb": peaking_pred_tsb,
         "labels": peaking_labels,
+        "race_dates": active_race_dates,
+        "pred_end_label": f"{sim_end_dt.month}/{sim_end_dt.day}",
         "yoron": yoron_readiness,
         "naha": naha_readiness,
         "yoron_completed": end_dt >= datetime(2026, 11, 29).date(),
-        "naha_dns": True,
+        "naha_dns": FULL_RACE_STATUS == "dns",
         "milestones": milestones,
     }
 
@@ -265,7 +277,7 @@ def compute_training_load(
         status_label = "高負荷・回復優先期"
         status_color = "text-amber-400"
         status_badge = "bg-amber-500/20 text-amber-300 border-amber-500/40"
-        status_desc = f"ヨロン全力激走後の疲労抜き＆治療休養期です。完全休養で体力を整え、12/06時点には TSB {naha_tsb_str} へ回復する見込みです。"
+        status_desc = "疲労が抜けてコンディションが整っている状態です。体調や回復状況に合わせて無理なくトレーニングを再開・継続できます。"
     else:
         status_label = "オーバートレーニング注意"
         status_color = "text-rose-400"

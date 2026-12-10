@@ -1027,21 +1027,8 @@ def compute_three_pillars(
     days_to_half = max(0, (half_dt - ref_date).days)
     days_to_full = max(0, (full_dt - ref_date).days)
 
-    # 遠征・移動オフ日 (2026年10月〜11月)
-    kanto_off_dates = {
-        "2026-10-30", "2026-10-31", "2026-11-01", "2026-11-02",
-        "2026-11-06", "2026-11-07", "2026-11-08",
-        "2026-11-13",
-        "2026-11-20", "2026-11-21",
-    }
-
-    # ヨロンハーフまでに那覇で走れる実質日数と想定ポイント練習回数
-    available_days_to_half = 0
-    curr_d = ref_date + timedelta(days=1)
-    while curr_d < half_dt:
-        if curr_d.strftime("%Y-%m-%d") not in kanto_off_dates:
-            available_days_to_half += 1
-        curr_d += timedelta(days=1)
+    # 目標レースまでの残り日数と想定練習回数（週3回換算）
+    available_days_to_half = max(0, (half_dt - ref_date).days)
     est_sessions_to_half = max(1, round(available_days_to_half * 0.42))  # 週3回ペース換算
 
     vdot_preds = predict_race_times_vdot(current_vdot)
@@ -1267,189 +1254,156 @@ def compute_hall_of_fame(df: pd.DataFrame, insights: List[Dict[str, Any]]) -> Di
 
 
 def compute_training_roadmap(df: pd.DataFrame) -> Dict[str, Any]:
-    """docs/TRAINING_PLAN_2026.md の6週間計画と実際の走行ログを照合し、現在週のアクションと全体進捗を返す"""
-    run_dates = set(df["date_str"].unique()) if not df.empty else set()
-    run_dist_map = df.groupby("date_str")["distance_km"].sum().to_dict() if not df.empty else {}
-    date_to_id = {row["date_str"]: int(i) for i, row in df.iterrows()} if not df.empty else {}
+    """schedule_data.py のマスタープランと実走ログから、今週（月〜日）および前後週の計画を自動生成する（二重管理ゼロ・永久自動追従）"""
+    from src.schedule_data import RAW_SCHEDULE_PLAN
 
     today = date.today()
     latest_act_date = df["datetime"].max().date() if not df.empty else today
     ref_date = max(today, latest_act_date)
 
-    weeks_plan = [
-        {
-            "week_num": 1,
-            "title": "Week 1: スピード刺激注入 ＆ 遠征アクティブレスト①",
-            "period": "10/26 (月) 〜 11/01 (日)",
-            "start": "2026-10-26",
-            "end": "2026-11-01",
-            "planned_km": 14.5,
-            "theme": "8kmビルドアップ完遂 ＋ 遠征前ジョグ ＋ 週末遠征アクティブレスト",
-            "days": [
-                {"date": "2026-10-26", "label": "10/26(月)", "type": "point", "menu": "🔥 8km ビルドアップ走 (3kmアップ+4km加速+1kmダウン)", "target": "Lap7 4:58/km達成"},
-                {"date": "2026-10-27", "label": "10/27(火)", "type": "rest", "menu": "完全休養（超回復・温冷ケア）", "target": "疲労抜き"},
-                {"date": "2026-10-28", "label": "10/28(水)", "type": "rest", "menu": "完全休養（那覇雨予報60%・与論フェリー手配）", "target": "休養"},
-                {"date": "2026-10-29", "label": "10/29(木)", "type": "easy", "menu": "🌱 6〜7km 有酸素イージージョグ (3kmアップ+Zone 2)", "target": "130〜145 bpm"},
-                {"date": "2026-10-30", "label": "10/30(金)〜11/01(日)", "type": "kanto", "menu": "✈️ 遠征滞在（ラン完全オフ・積極的休養）", "target": "リフレッシュ"},
-            ],
-        },
-        {
-            "week_num": 2,
-            "title": "Week 2: LT閾値強化 ＆ 平日LSD ＆ 遠征アクティブレスト②",
-            "period": "11/02 (月) 〜 11/08 (日)",
-            "start": "2026-11-02",
-            "end": "2026-11-08",
-            "planned_km": 24.8,
-            "theme": "祝日LT走でヨロン目標ペース攻略 ＋ 木曜平日LSD(15〜18km)で有酸素土台スタック",
-            "days": [
-                {"date": "2026-11-03", "label": "11/03(火・祝)", "type": "point", "menu": "🔥 8.32km LTテンポ巡航走 ＋ 流し2本", "target": "5:28/km・HR171達成"},
-                {"date": "2026-11-05", "label": "11/05(木)", "type": "long", "menu": "🌟 平日夕方 長距離LSD (15〜18km)", "target": "Zone 2 有酸素土台"},
-                {"date": "2026-11-06", "label": "11/06(金)〜11/08(日)", "type": "kanto", "menu": "✈️ 遠征滞在（ラン完全オフ・積極的休養）", "target": "完全オフ超回復"},
-            ],
-        },
-        {
-            "week_num": 3,
-            "title": "Week 3: 🔥 実戦スピード＆Mペース強化週（1kmインターバル ＆ 16〜18km実戦走）",
-            "period": "11/09 (月) 〜 11/15 (日)",
-            "start": "2026-11-09",
-            "end": "2026-11-15",
-            "planned_km": 32.5,
-            "theme": "1kmインターバルでVO2max覚醒 ＆ フル本番巡航ペース（6:00〜6:15/km）完全定着＋補給テスト",
-            "days": [
-                {"date": "2026-11-10", "label": "11/10(火)", "type": "point", "menu": "🔥 1km交代走 × 3本 (1km 4:55〜5:05/km ⇄ 1kmつなぎジョグ)", "target": "VO2max覚醒・乳酸クリアランス向上"},
-                {"date": "2026-11-12", "label": "11/12(木)", "type": "easy", "menu": "🌱 5〜6km 有酸素イージージョグ (Zone 2) ＋ 流し2本", "target": "つなぎ回復"},
-                {"date": "2026-11-15", "label": "11/15(日)", "type": "long", "menu": "🌟 16〜18km Mペース持続走 (3kmアップ 6:45〜7:00 + 11〜13km 6:00〜6:15/km + ラスト2kmフリー 5:50〜6:00/km)", "target": "フル本番巡航力＆補給検証"},
-            ],
-        },
-        {
-            "week_num": 4,
-            "title": "Week 4: 右膝保護 ＆ サブ2巡航(5:38/km)・サブ4.5巡航(6:20/km)定着",
-            "period": "11/16 (月) 〜 11/22 (日)",
-            "start": "2026-11-16",
-            "end": "2026-11-22",
-            "planned_km": 21.0,
-            "theme": "13kmの膝違和感ラインを超えず、木曜6km刺激＋週末の超回復で本番週へ",
-            "days": [
-                {"date": "2026-11-16", "label": "11/16(月)", "type": "long", "menu": "🌟【完了】15.01km Mペース持続走 (4〜14km 5:58/km)", "target": "Mペース定着"},
-                {"date": "2026-11-18", "label": "11/18(水)", "type": "rest", "menu": "🛀【完了】完全休養 (雨天・右膝ケア)", "target": "72時間超回復"},
-                {"date": "2026-11-19", "label": "11/19(木)", "type": "point", "menu": "⚡【完了】6.02km ビルドアップ走 (5:28/km・Lap5 4:40/km / 膝ケア切り上げ)", "target": "HR167/Max185"},
-                {"date": "2026-11-22", "label": "11/22(日)", "type": "rest", "menu": "🛀【完了】完全休養 (予定変更・86時間超回復へ)", "target": "膝回復優先"},
-            ],
-        },
-        {
-            "week_num": 5,
-            "title": "Week 5: 🏁 ヨロンマラソン（ハーフ本番・サブ2 [1:59:59] 奪取！）",
-            "period": "11/23 (月) 〜 11/29 (日)",
-            "start": "2026-11-23",
-            "end": "2026-11-29",
-            "planned_km": 36.1,
-            "theme": "祝日の10kmリハーサル完遂！火・木の雨予報を休養でかわし、水曜5kmジョグ＋中3日ピーキングで与論島へ！",
-            "days": [
-                {"date": "2026-11-23", "label": "11/23(月・祝)", "type": "point", "menu": "🔥【完了】10.01km サブ2ドレスリハーサル走 (5:32/km・4〜9km 5:27/km・ラスト4:52/km)", "target": "HR165/Max181"},
-                {"date": "2026-11-24", "label": "11/24(火)", "type": "rest", "menu": "🛀 完全休養（雷雨・強風予報回避）", "target": "48時間超回復"},
-                {"date": "2026-11-25", "label": "11/25(水)", "type": "easy", "menu": "🌱 5km サブ4.5リズム確認ジョグ (6:20〜6:35/km) ＋ 流し2本", "target": "最終調整"},
-                {"date": "2026-11-26", "label": "11/26(木)", "type": "rest", "menu": "🛀 原則・完全休養（雨予報70%回避・中3日ピーキング）", "target": "疲労抜去"},
-                {"date": "2026-11-28", "label": "11/28(土)", "type": "kanto", "menu": "🚢 那覇 ➔ 与論島フェリー移動（07:00発）", "target": "移動・前日休養"},
-                {"date": "2026-11-29", "label": "11/29(日)", "type": "race", "menu": "🏁 【決戦】ヨロンマラソン ハーフ (21.0975km)", "target": "1:59:59 (5:41/km)"},
-            ],
-        },
-        {
-            "week_num": 6,
-            "title": "Week 6: 🩹 治療・回復フェーズ移行（NAHA欠場判断）",
-            "period": "11/30 (月) 〜 12/06 (日)",
-            "start": "2026-11-30",
-            "end": "2026-12-06",
-            "planned_km": 0.0,
-            "theme": "鎖骨骨折（保存療法）の治療を最優先とし、安全判断でNAHAマラソンを欠場して完全休養へ移行",
-            "days": [
-                {"date": "2026-12-02", "label": "12/02(水)", "type": "rest", "menu": "🩹 鎖骨骨折・保存療法開始（完全休養）", "target": "安静・固定"},
-                {"date": "2026-12-06", "label": "12/06(日)", "type": "rest", "menu": "🛌 NAHAマラソン欠場（治療専念）", "target": "回復優先"},
-            ],
-        },
-        {
-            "week_num": 7,
-            "title": "🩹 回復フェーズ（鎖骨保存療法・完全休養週）",
-            "period": "12/07 (月) 〜 12/13 (日)",
-            "start": "2026-12-07",
-            "end": "2026-12-13",
-            "planned_km": 0.0,
-            "theme": "骨癒合と万全復帰を最優先。ランは完全オフとし、睡眠・タンパク質＆カルシウム補給・安静を徹底",
-            "days": [
-                {"date": "2026-12-09", "label": "12/09(水)", "type": "rest", "menu": "🏥 経過確認・保存療法継続（完全休養）", "target": "骨癒合優先"},
-                {"date": "2026-12-11", "label": "12/11(金)", "type": "rest", "menu": "🛌 完全休養・栄養＆睡眠リカバリー", "target": "安静継続"},
-                {"date": "2026-12-13", "label": "12/13(日)", "type": "rest", "menu": "🛌 完全休養・コンディショニング", "target": "安静継続"},
-            ],
-        },
-        {
-            "week_num": 8,
-            "title": "🩹 回復フェーズ（安静継続 ＆ 軽負荷検討期）",
-            "period": "12/14 (月) 〜 12/20 (日)",
-            "start": "2026-12-14",
-            "end": "2026-12-20",
-            "planned_km": 0.0,
-            "theme": "着地衝撃は厳禁。医師許可の範囲内でのみ低負荷バイク等の有酸素維持を検討し、1月中旬〜末のジョグ復帰へ備える",
-            "days": [
-                {"date": "2026-12-15", "label": "12/15(火)", "type": "rest", "menu": "🛌 完全休養（または医師許可時のみ低負荷バイク）", "target": "衝撃ゼロ"},
-                {"date": "2026-12-18", "label": "12/18(金)", "type": "rest", "menu": "🛌 完全休養・栄養＆睡眠管理", "target": "回復優先"},
-                {"date": "2026-12-20", "label": "12/20(日)", "type": "rest", "menu": "🛌 完全休養（復帰フェーズ準備）", "target": "回復優先"},
-            ],
-        },
-    ]
+    # 実走実績のマップを作成（日付 -> 走行距離, activity_id）
+    run_dist_map: Dict[str, float] = {}
+    date_to_id: Dict[str, int] = {}
+    if not df.empty:
+        for idx_r, row in df.iterrows():
+            d_s = row["datetime"].strftime("%Y-%m-%d")
+            km_v = round(float(row["distance_km"]), 2)
+            run_dist_map[d_s] = round(run_dist_map.get(d_s, 0.0) + km_v, 2)
+            date_to_id[d_s] = int(idx_r)
+    run_dates = set(run_dist_map.keys())
 
-    current_week_idx = 0
-    for idx, w in enumerate(weeks_plan):
-        s_dt = datetime.strptime(w["start"], "%Y-%m-%d").date()
-        e_dt = datetime.strptime(w["end"], "%Y-%m-%d").date()
-        if s_dt <= ref_date <= e_dt:
-            current_week_idx = idx
-            break
-        elif ref_date > e_dt:
-            current_week_idx = idx
+    plan_by_date = {item["date"]: item for item in RAW_SCHEDULE_PLAN}
+    weekdays_jp = ["月", "火", "水", "木", "金", "土", "日"]
 
-    for idx, w in enumerate(weeks_plan):
-        w["is_current"] = (idx == current_week_idx)
-        w["is_past"] = (idx < current_week_idx)
+    # 今週の月曜日を算出し、前週・今週・来週・再来週の4週を自動生成
+    monday_this_week = ref_date - timedelta(days=ref_date.weekday())
+    week_offsets = [-1, 0, 1, 2]
+    weeks_plan: List[Dict[str, Any]] = []
 
-        # 期間内の全実走距離・回数を集計
-        s_str = w["start"]
-        e_str = w["end"]
+    for w_idx, offset in enumerate(week_offsets):
+        w_start = monday_this_week + timedelta(days=7 * offset)
+        w_end = w_start + timedelta(days=6)
+        s_str = w_start.strftime("%Y-%m-%d")
+        e_str = w_end.strftime("%Y-%m-%d")
+        period_str = f"{w_start.month}/{w_start.day:02d} (月) 〜 {w_end.month}/{w_end.day:02d} (日)"
+
+        days_list: List[Dict[str, Any]] = []
+        planned_km = 0.0
+        non_rest_count = 0
+        has_defined_plan = False
+        purposes: List[str] = []
+
+        for d_off in range(7):
+            d_dt = w_start + timedelta(days=d_off)
+            d_str = d_dt.strftime("%Y-%m-%d")
+            w_jp = weekdays_jp[d_dt.weekday()]
+            label = f"{d_dt.month}/{d_dt.day:02d}({w_jp})"
+
+            plan_item = plan_by_date.get(d_str)
+            is_run = d_str in run_dates
+            if plan_item:
+                has_defined_plan = True
+                cat = plan_item.get("category", "rest")
+                menu = plan_item.get("menu", "休養・調整")
+                target = plan_item.get("target_pace", "-")
+                if target in ["-", "", None]:
+                    target = plan_item.get("target_hr", "-")
+                if target in ["-", "", None]:
+                    target = "回復優先"
+                if plan_item.get("purpose"):
+                    purposes.append(plan_item["purpose"])
+                if cat in ("point", "long", "easy", "race"):
+                    non_rest_count += 1
+                    m_km = re.search(r"(\d+(?:\.\d+)?)\s*km", menu, re.I)
+                    if m_km:
+                        planned_km += float(m_km.group(1))
+                    elif cat == "race":
+                        planned_km += 21.1
+                    elif cat == "long":
+                        planned_km += 15.0
+                    elif cat == "point":
+                        planned_km += 10.0
+                    else:
+                        planned_km += 7.0
+            else:
+                cat = "easy" if is_run else "rest"
+                menu = f"実走完了 ({run_dist_map[d_str]} km)" if is_run else "調整・休養枠（天候・体調に合わせて設定）"
+                target = "実走実績" if is_run else "柔軟調整"
+
+            if is_run:
+                status = "done"
+                actual_km_d = round(float(run_dist_map[d_str]), 2)
+                act_id = date_to_id.get(d_str)
+            elif d_dt == ref_date:
+                status = "today"
+                actual_km_d = 0.0
+                act_id = None
+            elif d_dt < ref_date:
+                status = "past"
+                actual_km_d = 0.0
+                act_id = None
+            else:
+                status = "upcoming"
+                actual_km_d = 0.0
+                act_id = None
+
+            # 休養ばかりの週でも見やすいよう、実走日・本日・定義済み重要日・月水金日を表示（最大5〜7日）
+            if is_run or status == "today" or (plan_item and cat != "rest") or d_off in (0, 2, 4, 6):
+                days_list.append({
+                    "date": d_str,
+                    "label": label,
+                    "type": cat,
+                    "menu": menu,
+                    "target": target,
+                    "status": status,
+                    "actual_km": actual_km_d,
+                    "activity_id": act_id,
+                })
+
         week_actual_km = 0.0
         week_runs = 0
         for r_date, r_km in run_dist_map.items():
             if s_str <= r_date <= e_str:
                 week_actual_km += float(r_km)
                 week_runs += 1
-        w["actual_km"] = round(week_actual_km, 2)
-        w["actual_runs"] = week_runs
-        planned_km = float(w.get("planned_km", 20.0))
-        w["achievement_pct"] = round((week_actual_km / planned_km) * 100.0, 0) if planned_km > 0 else 0
-        w["progress_bar_pct"] = min(100, int(w["achievement_pct"]))
 
-        for d in w["days"]:
-            d_str = d["date"]
-            d_dt = datetime.strptime(d_str, "%Y-%m-%d").date()
-            if d_str in run_dates:
-                d["status"] = "done"
-                d["actual_km"] = round(float(run_dist_map[d_str]), 2)
-                d["activity_id"] = date_to_id.get(d_str)
-            elif d_dt == ref_date:
-                d["status"] = "today"
-                d["actual_km"] = 0.0
-                d["activity_id"] = None
-            elif d_dt < ref_date:
-                d["status"] = "past"
-                d["actual_km"] = 0.0
-                d["activity_id"] = None
-            else:
-                d["status"] = "upcoming"
-                d["actual_km"] = 0.0
-                d["activity_id"] = None
+        planned_km = round(planned_km, 1)
+        if has_defined_plan and non_rest_count == 0:
+            title = "🩹 回復・治療専念フェーズ（ラン完全オフ）"
+            theme = purposes[0] if purposes else "回復とコンディショニングを最優先に安静・栄養管理を徹底"
+        elif non_rest_count > 0:
+            title = f"🔥 トレーニング週（予定 {planned_km} km）"
+            theme = purposes[0] if purposes else "最初の3kmアップを徹底し、本練習の質と超回復サイクルを最大化"
+        elif week_runs > 0:
+            title = f"🏃 実績ベース調整週（実走 {round(week_actual_km, 1)} km）"
+            theme = "体調と天候（公式気象情報）に合わせてポイント練習・LSD・休養を柔軟に配分"
+        else:
+            title = "📅 予定未登録週（天候・体調に合わせて設計）"
+            theme = "回復状況と週間天気を確認のうえ、走る日・休む日のメリハリをつけて設定"
 
+        ach_pct = round((week_actual_km / planned_km) * 100.0, 0) if planned_km > 0 else 0
+        weeks_plan.append({
+            "week_num": w_idx + 1,
+            "title": title,
+            "period": period_str,
+            "start": s_str,
+            "end": e_str,
+            "planned_km": planned_km,
+            "actual_km": round(week_actual_km, 2),
+            "actual_runs": week_runs,
+            "achievement_pct": ach_pct,
+            "progress_bar_pct": min(100, int(ach_pct)),
+            "theme": theme,
+            "days": days_list,
+            "is_current": (offset == 0),
+            "is_past": (offset < 0),
+        })
+
+    current_week = next((w for w in weeks_plan if w["is_current"]), weeks_plan[0])
     return {
-        "current_week": weeks_plan[current_week_idx],
+        "current_week": current_week,
         "all_weeks": weeks_plan,
     }
-
 
 def prepare_full_analytics(
     df: pd.DataFrame,

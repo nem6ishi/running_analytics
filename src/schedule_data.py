@@ -560,7 +560,10 @@ def prepare_full_schedule(df: pd.DataFrame) -> List[Dict[str, Any]]:
     if not df.empty:
         for i, row in df.iterrows():
             d_str = row["日付"][:10]
-            # ランニングのサマリー（activity_id を付与）
+            cur_km = float(row["距離"]) if pd.notnull(row["距離"]) else 0.0
+            if d_str in act_map and cur_km < float(act_map[d_str].get("distance_km") or 0.0):
+                continue
+            # ランニングのサマリー（同日複数走時は最長距離を優先）
             act_map[d_str] = {
                 "activity_id": int(i),
                 "distance_km": row["距離"],

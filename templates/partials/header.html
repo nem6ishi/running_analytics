@@ -69,22 +69,23 @@
 
       <div class="hidden lg:flex items-center space-x-3 text-xs font-mono text-slate-400">
         <div class="flex items-center space-x-1.5">
-          <span class="text-slate-500">11/29ヨロン:</span>
-          {% if three_pillars.half_marathon.is_completed %}
-          <span class="font-bold text-amber-300">👑 {{ three_pillars.half_marathon.official_time_str }}達成</span>
-          {% else %}
-          <span class="font-bold text-emerald-400">あと{{ three_pillars.half_marathon.days_left }}日</span>
-          {% endif %}
+          <span class="text-slate-500">⚡ 10km:</span>
+          <span class="font-bold text-rose-400">サブ50 ({{ sub50_progress.progress_pct }}%)</span>
         </div>
+        {% if not three_pillars.half_marathon.is_ended %}
         <div class="w-1 h-3 bg-slate-800 rounded"></div>
         <div class="flex items-center space-x-1.5">
-          <span class="text-slate-500">12/6 NAHA:</span>
-          {% if three_pillars.full_marathon.is_dns %}
-          <span class="font-bold text-slate-400">🩹 欠場(治療専念)</span>
-          {% else %}
-          <span class="font-bold text-sky-400">あと{{ three_pillars.full_marathon.days_left }}日</span>
-          {% endif %}
+          <span class="text-slate-500">🏁 2027ヨロン:</span>
+          <span class="font-bold text-emerald-400">あと{{ three_pillars.half_marathon.days_left }}日</span>
         </div>
+        {% endif %}
+        {% if not three_pillars.full_marathon.is_ended %}
+        <div class="w-1 h-3 bg-slate-800 rounded"></div>
+        <div class="flex items-center space-x-1.5">
+          <span class="text-slate-500">👑 フル:</span>
+          <span class="font-bold text-sky-400">あと{{ three_pillars.full_marathon.days_left }}日</span>
+        </div>
+        {% endif %}
         <div class="w-1 h-3 bg-slate-800 rounded"></div>
         <div class="flex items-center space-x-1.5" title="現在走力 VDOT {{ vdot_data.current_vdot }} / 最大心拍 {{ hr_params.hr_max }}bpm / 安静時心拍 {{ hr_params.hr_resting }}bpm">
           <span class="text-slate-500">VDOT:</span>

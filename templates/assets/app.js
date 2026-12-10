@@ -2931,7 +2931,7 @@ const {
               },
               {
                 type: 'line',
-                label: 'CTL 予測 (〜12/6)',
+                label: `CTL 予測 (〜${pf.pred_end_label || '+14日'})`,
                 data: pf.pred_ctl,
                 borderColor: '#10b981',
                 borderWidth: 2.5,
@@ -2939,7 +2939,7 @@ const {
                 tension: 0.3,
                 pointRadius: function(ctx) {
                   const d = pf.dates[ctx.dataIndex];
-                  return (d === '2026-11-29' || d === '2026-12-06') ? 5 : 0;
+                  return (Array.isArray(pf.race_dates) && pf.race_dates.includes(d)) ? 5 : 0;
                 },
                 pointBackgroundColor: '#10b981',
                 yAxisID: 'y'
@@ -2989,7 +2989,7 @@ const {
                 tension: 0.3,
                 pointRadius: function(ctx) {
                   const d = pf.dates[ctx.dataIndex];
-                  return (d === '2026-11-29' || d === '2026-12-06') ? 6 : 0;
+                  return (Array.isArray(pf.race_dates) && pf.race_dates.includes(d)) ? 6 : 0;
                 },
                 pointBackgroundColor: '#f43f5e',
                 pointBorderColor: '#fff',
