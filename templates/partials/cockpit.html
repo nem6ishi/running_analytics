@@ -429,7 +429,8 @@
                 🎯 <strong>今週のテーマ:</strong> {{ training_roadmap.current_week.theme }}
               </p>
 
-              <!-- 今週の達成距離・消化率プログレスバー -->
+              <!-- 今週の達成距離・消化率プログレスバー（休養週は回復ステータス表示） -->
+              {% if training_roadmap.current_week.planned_km > 0 %}
               <div class="bg-slate-950/80 border border-slate-800/80 rounded-2xl p-3 space-y-1.5">
                 <div class="flex items-center justify-between text-[11px] font-mono">
                   <span class="text-slate-400 font-sans font-bold">📊 今週の走行距離 消化率 ({{ training_roadmap.current_week.actual_runs }}走)</span>
@@ -445,6 +446,12 @@
                   <div class="h-full rounded-full transition-all duration-500 {% if training_roadmap.current_week.achievement_pct >= 100 %}bg-gradient-to-r from-emerald-500 to-teal-400{% else %}bg-gradient-to-r from-amber-500 to-emerald-400{% endif %}" style="width: {{ training_roadmap.current_week.progress_bar_pct }}%;"></div>
                 </div>
               </div>
+              {% else %}
+              <div class="bg-slate-950/80 border border-sky-500/25 rounded-2xl p-3 flex items-center justify-between text-xs">
+                <span class="text-sky-300 font-bold">🩹 回復・治療専念フェーズ（ラン完全オフ）</span>
+                <span class="font-mono text-[11px] text-slate-400">目標走行距離: 0 km</span>
+              </div>
+              {% endif %}
 
               <!-- 今週のアクションリスト (文字切れしないよう折り返し対応・完了日はクリックで個別分析へ) -->
               <div class="space-y-2">
