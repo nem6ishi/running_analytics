@@ -17,7 +17,7 @@
           <span class="text-[11px] text-amber-300 font-bold block">ハーフ公式ベスト</span>
           {% if race_history.summary.best_half %}
           <div class="mt-1 text-2xl font-black text-amber-300 font-mono">{{ race_history.summary.best_half.time_str }}</div>
-          <span class="text-[10px] text-slate-400 block truncate mt-0.5">{{ race_history.summary.best_half.race_name }}｜2027目標 1:45:30</span>
+          <span class="text-[10px] text-slate-400 block truncate mt-0.5">{{ race_history.summary.best_half.race_name }}</span>
           {% else %}
           <div class="mt-1 text-xl font-black text-slate-500 font-mono">未記録</div>
           {% endif %}
@@ -29,8 +29,8 @@
           <div class="mt-1 text-2xl font-black text-sky-300 font-mono">{{ race_history.summary.best_full.time_str }}</div>
           <span class="text-[10px] text-slate-400 block truncate mt-0.5">{{ race_history.summary.best_full.race_name }}</span>
           {% else %}
-          <div class="mt-1 text-xl font-black text-slate-400 font-mono">挑戦予定</div>
-          <span class="text-[10px] text-slate-500 block mt-0.5">2027年シーズン以降で挑戦</span>
+          <div class="mt-1 text-xl font-black text-slate-400 font-mono">未記録</div>
+          <span class="text-[10px] text-slate-500 block mt-0.5">完走記録なし</span>
           {% endif %}
         </div>
 
@@ -40,8 +40,8 @@
           <div class="mt-1 text-2xl font-black text-emerald-300 font-mono">{{ race_history.summary.best_10k.time_str }}</div>
           <span class="text-[10px] text-slate-400 block truncate mt-0.5">{{ race_history.summary.best_10k.race_name }}</span>
           {% else %}
-          <div class="mt-1 text-xl font-black text-slate-400 font-mono">挑戦予定</div>
-          <span class="text-[10px] text-slate-500 block mt-0.5">主目標：50分切り ➔ 46〜47分台</span>
+          <div class="mt-1 text-xl font-black text-slate-400 font-mono">未記録</div>
+          <span class="text-[10px] text-slate-500 block mt-0.5">公式大会記録なし</span>
           {% endif %}
         </div>
       </section>
@@ -132,9 +132,8 @@
             <a href="#race-sec-map-{{ race.id }}" class="px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-emerald-300 border border-slate-800 transition">🗺️ マップ＆標高</a>
             {% endif %}
             {% if race.detailed_report %}
-            <a href="#race-sec-phase-{{ race.id }}" class="px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-emerald-300 border border-slate-800 transition">📊 フェーズ攻略表</a>
+            <a href="#race-sec-phase-{{ race.id }}" class="px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-emerald-300 border border-slate-800 transition">📊 フェーズ解剖</a>
             <a href="#race-sec-terrain-{{ race.id }}" class="px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-emerald-300 border border-slate-800 transition">⛰️ 地形＆心拍</a>
-            <a href="#race-sec-blueprint-{{ race.id }}" class="px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-emerald-300 border border-slate-800 transition">🎯 2027設計図</a>
             {% endif %}
           </nav>
           {% endif %}
@@ -236,21 +235,21 @@
             {% endif %}
           </div>
 
-          <!-- Block 4: 【統合】フェーズ別レース解剖 ＆ 2027 5:00/km攻略表 -->
+          <!-- Block 4: 【統合】フェーズ別レース解剖（実績 ＆ 事前プラン検証） -->
           {% if dr.phase_analysis %}
           <div id="race-sec-phase-{{ race.id }}" class="bg-slate-950/75 border border-slate-800/80 rounded-2xl p-4 space-y-3 scroll-mt-20">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h4 class="text-xs font-black text-slate-200">📊 フェーズ別レース解剖 ＆ 2027 5:00/km 攻略配分</h4>
-              <span class="text-[10px] text-slate-400 font-mono">※最初の3kmはウォームアップ基準・実績と次回目標を1表に統合</span>
+              <h4 class="text-xs font-black text-slate-200">📊 フェーズ別レース解剖（実績 ＆ 事前プラン検証）</h4>
+              <span class="text-[10px] text-slate-400 font-mono">※最初の3kmはウォームアップ基準</span>
             </div>
             <div class="overflow-x-auto rounded-xl border border-slate-800/80">
               <table class="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr class="border-b border-slate-800 text-[10px] text-slate-400 bg-slate-900/70">
                     <th class="py-2 px-3">フェーズ</th>
-                    <th class="py-2 px-3 font-mono">2026実績 (ペース / HR / EF)</th>
-                    <th class="py-2 px-3">プラン検証</th>
-                    <th class="py-2 px-3 font-mono text-amber-300">2027目標 (5:00/km 制圧)</th>
+                    <th class="py-2 px-3 font-mono">事前プラン</th>
+                    <th class="py-2 px-3 font-mono">実績 (ペース / HR / EF)</th>
+                    <th class="py-2 px-3">検証</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-800/60">
@@ -260,6 +259,7 @@
                       <span class="font-bold text-slate-200 block font-mono">{{ row.phase }}</span>
                       <span class="text-[10px] text-slate-400">{{ row.role }}</span>
                     </td>
+                    <td class="py-2.5 px-3 font-mono text-slate-400 whitespace-nowrap">{{ row.plan }}</td>
                     <td class="py-2.5 px-3 font-mono whitespace-nowrap">
                       <span class="text-emerald-400 font-black">{{ row.actual_pace }}</span>
                       <span class="text-slate-500 mx-1">/</span>
@@ -269,10 +269,6 @@
                     </td>
                     <td class="py-2.5 px-3">
                       <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold {{ row.badge }}">{{ row.verdict }}</span>
-                    </td>
-                    <td class="py-2.5 px-3 font-mono whitespace-nowrap">
-                      <span class="text-amber-300 font-black">{{ row.target_2027 }}</span>
-                      <span class="block text-[10px] text-slate-400">{{ row.target_hr_2027 }}</span>
                     </td>
                   </tr>
                   {% endfor %}
@@ -386,52 +382,7 @@
             </div>
           </div>
 
-          <!-- Block 6: 【新設】2027ヨロン 1:45:30 攻略「−12分32秒」短縮設計図 -->
-          {% if dr.target_blueprint %}
-          {% set bp = dr.target_blueprint %}
-          <div id="race-sec-blueprint-{{ race.id }}" class="bg-gradient-to-br from-emerald-950/30 via-slate-950/90 to-amber-950/20 border border-emerald-500/30 rounded-2xl p-4 sm:p-5 space-y-4 scroll-mt-20">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h4 class="text-xs sm:text-sm font-black text-emerald-300">{{ bp.title }}</h4>
-                <p class="text-[11px] text-slate-400 font-mono mt-0.5">{{ bp.subtitle }}</p>
-              </div>
-            </div>
-
-            <!-- 4要因積み上げバー -->
-            <div class="w-full h-3.5 rounded-full overflow-hidden flex bg-slate-900 border border-slate-800">
-              {% for f in bp.factors %}
-              <div class="h-full" style="width: {{ f.pct }}%; background-color: {{ f.hex }};" title="{{ f.label }}: {{ f.gain }} ({{ f.pct }}%)"></div>
-              {% endfor %}
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              {% for f in bp.factors %}
-              <div class="bg-slate-950/80 border border-slate-800/80 rounded-xl p-3 space-y-1">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-[11px] font-bold text-slate-200">{{ f.label }}</span>
-                  <span class="text-xs font-black font-mono {{ f.text_cls }} shrink-0">{{ f.gain }}</span>
-                </div>
-                <p class="text-[11px] text-slate-400 leading-snug">{{ f.detail }}</p>
-              </div>
-              {% endfor %}
-            </div>
-
-            <!-- 必要走法スペック対比 ＆ 2027ロードマップ -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 text-[11px]">
-              <div class="lg:col-span-6 bg-slate-900/75 border border-slate-800 rounded-xl px-3.5 py-2.5 space-y-1 font-mono">
-                <span class="text-[10px] text-slate-400 font-sans font-bold block">🦵 5:00/km 達成の必要走法スペック</span>
-                <div class="text-slate-300">2026実績: {{ bp.form_actual }}</div>
-                <div class="text-emerald-300 font-bold">2027目標: {{ bp.form_target }}</div>
-              </div>
-              <div class="lg:col-span-6 bg-slate-900/75 border border-slate-800 rounded-xl px-3.5 py-2.5 flex flex-col justify-center space-y-1">
-                <span class="text-[10px] text-amber-300 font-bold block">🗓️ 2027 通過マイルストーン</span>
-                <div class="text-slate-200 font-bold leading-snug">{{ bp.roadmap }}</div>
-              </div>
-            </div>
-          </div>
-          {% endif %}
-
-          <!-- Block 7: 実戦運用ナレッジ帯（重複ゼロの1行チップ） -->
+          <!-- Block 6: 実戦運用ナレッジ帯（重複ゼロの1行チップ） -->
           {% if dr.operation_chips %}
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
             {% for ch in dr.operation_chips %}
