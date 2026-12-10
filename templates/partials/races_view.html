@@ -17,7 +17,7 @@
           <span class="text-[11px] text-amber-300 font-bold block">ハーフ公式ベスト</span>
           {% if race_history.summary.best_half %}
           <div class="mt-1 text-2xl font-black text-amber-300 font-mono">{{ race_history.summary.best_half.time_str }}</div>
-          <span class="text-[10px] text-slate-400 block truncate mt-0.5">{{ race_history.summary.best_half.race_name }}</span>
+          <span class="text-[10px] text-slate-400 block truncate mt-0.5">{{ race_history.summary.best_half.race_name }}｜2027目標 1:45:30</span>
           {% else %}
           <div class="mt-1 text-xl font-black text-slate-500 font-mono">未記録</div>
           {% endif %}
@@ -30,7 +30,7 @@
           <span class="text-[10px] text-slate-400 block truncate mt-0.5">{{ race_history.summary.best_full.race_name }}</span>
           {% else %}
           <div class="mt-1 text-xl font-black text-slate-400 font-mono">挑戦予定</div>
-          <span class="text-[10px] text-slate-500 block mt-0.5">目標：サブ4.5 (4:29:59)</span>
+          <span class="text-[10px] text-slate-500 block mt-0.5">2027年シーズン以降で挑戦</span>
           {% endif %}
         </div>
 
@@ -41,7 +41,7 @@
           <span class="text-[10px] text-slate-400 block truncate mt-0.5">{{ race_history.summary.best_10k.race_name }}</span>
           {% else %}
           <div class="mt-1 text-xl font-black text-slate-400 font-mono">挑戦予定</div>
-          <span class="text-[10px] text-slate-500 block mt-0.5">主目標：50分切り (50:00)</span>
+          <span class="text-[10px] text-slate-500 block mt-0.5">主目標：50分切り ➔ 46〜47分台</span>
           {% endif %}
         </div>
       </section>
@@ -62,84 +62,103 @@
         {% for race in race_history.races %}
         <article class="race-card glass-card rounded-3xl p-5 sm:p-7 border {% if race.status == 'completed' %}border-amber-500/35{% else %}border-slate-800{% endif %} shadow-2xl space-y-5" data-category="{{ race.category }}">
 
-          <!-- ヘッダー行 -->
+          <!-- Block 1: ヘッダー行 ＆ 実測6KPI -->
           <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-slate-800/80 pb-4">
             <div class="space-y-1.5">
               <div class="flex flex-wrap items-center gap-2 text-xs">
-                <span class="font-mono font-bold text-slate-300">{{ race.date_label }}</span>
-                <span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-bold text-[11px]">{{ race.category_label }}</span>
-                {% if race.status == 'completed' %}
-                <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold text-[11px]">👑 {{ race.status_label }}</span>
-                {% else %}
-                <span class="px-2.5 py-0.5 rounded-full bg-slate-800/90 text-slate-400 border border-slate-700 font-bold text-[11px]">🩹 {{ race.status_label }}</span>
-                {% endif %}
+                <span class="px-2.5 py-0.5 rounded-full font-bold {% if race.category == 'half' %}bg-amber-500/20 text-amber-300 border border-amber-500/30{% elif race.category == 'full' %}bg-sky-500/20 text-sky-300 border border-sky-500/30{% else %}bg-emerald-500/20 text-emerald-300 border border-emerald-500/30{% endif %}">
+                  {{ race.category_label }}
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full font-bold {% if race.status == 'completed' %}bg-emerald-500/20 text-emerald-300 border border-emerald-500/30{% else %}bg-slate-800 text-slate-400 border border-slate-700{% endif %}">
+                  {{ race.status_label }}
+                </span>
+                <span class="text-slate-400 font-mono">{{ race.date_label }}</span>
+                <span class="text-slate-500">• {{ race.location }}</span>
               </div>
               <h3 class="text-xl sm:text-2xl font-black text-white tracking-tight">{{ race.name }}</h3>
-              <p class="text-xs text-slate-400">📍 {{ race.location }}　／　🌤️ {{ race.weather }}</p>
+              <p class="text-xs text-slate-400">🌤️ {{ race.weather }}</p>
             </div>
 
-            <!-- 公式タイム表示 ＆ 詳細分析ジャンプ -->
-            <div class="shrink-0 flex flex-col items-stretch sm:items-end gap-2">
-              <div class="bg-slate-950/80 border {% if race.status == 'completed' %}border-amber-500/40{% else %}border-slate-800{% endif %} rounded-2xl px-4 py-3 text-right min-w-[170px]">
-                <span class="text-[10px] font-bold {% if race.status == 'completed' %}text-amber-300{% else %}text-slate-500{% endif %} block">公式記録</span>
-                <div class="text-2xl sm:text-3xl font-black font-mono {% if race.status == 'completed' %}text-amber-300{% else %}text-slate-500{% endif %} mt-0.5">{{ race.official_time_str }}</div>
-                <span class="text-[10px] text-slate-400 font-mono block mt-0.5">目標：{{ race.target_time_str }}</span>
-              </div>
-              {% if race.activity_id %}
-              <button type="button" onclick="selectActivityAndSwitch({{ race.activity_id }})" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 transition flex items-center justify-center space-x-1.5 shadow-sm">
-                <span>📊</span>
-                <span>詳細ラップ・心拍グラフを見る →</span>
+            <div class="flex sm:flex-col items-baseline sm:items-end justify-between gap-1 bg-slate-950/70 border border-slate-800/80 rounded-2xl px-4 py-3 shrink-0">
+              <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">公式記録 (目標 {{ race.target_time_str }})</span>
+              <span class="text-2xl sm:text-3xl font-black font-mono {% if race.status == 'completed' %}text-amber-300{% else %}text-slate-500{% endif %}">
+                {{ race.official_time_str }}
+              </span>
+              {% if race.activity_id is not none %}
+              <button type="button" onclick="selectActivity({{ race.activity_id }}); switchView('activity');"
+                class="mt-1 text-[11px] font-bold text-emerald-400 hover:text-emerald-300 underline decoration-emerald-500/50 transition">
+                📊 Garmin詳細ラップを見る ➔
               </button>
               {% endif %}
             </div>
           </div>
 
-          <!-- 実測メトリクス（完走時のみ表示） -->
-          {% if race.status == 'completed' and race.garmin_dist_km %}
-          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 font-mono text-xs">
+          {% if race.status == 'completed' %}
+          <!-- 実測6KPI -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 font-mono">
             <div class="bg-slate-950/70 border border-slate-800/80 rounded-xl p-3">
-              <span class="text-[10px] text-slate-400 font-sans block">実測距離</span>
-              <span class="text-base font-black text-white">{{ race.garmin_dist_km }} km</span>
+              <span class="text-[10px] text-slate-400 font-sans block">Garmin 実測距離</span>
+              <span class="text-base font-black text-white">{{ race.garmin_dist_km or race.official_distance_km }} <span class="text-[11px] text-slate-400">km</span></span>
+              {% if race.dist_sub %}<span class="text-[9px] text-slate-500 font-sans block mt-0.5">{{ race.dist_sub }}</span>{% endif %}
             </div>
             <div class="bg-slate-950/70 border border-slate-800/80 rounded-xl p-3">
               <span class="text-[10px] text-slate-400 font-sans block">平均ペース</span>
-              <span class="text-base font-black text-emerald-400">{{ race.avg_pace_str }} /km</span>
+              <span class="text-base font-black text-emerald-400">{{ race.avg_pace_str or '--:--' }} <span class="text-[11px] text-slate-400">/km</span></span>
+              {% if race.pace_sub %}<span class="text-[9px] text-amber-300/90 font-sans block mt-0.5">{{ race.pace_sub }}</span>{% endif %}
             </div>
             <div class="bg-slate-950/70 border border-slate-800/80 rounded-xl p-3">
               <span class="text-[10px] text-slate-400 font-sans block">平均 / 最大心拍</span>
-              <span class="text-base font-black text-rose-300">{{ race.avg_hr }} / {{ race.max_hr }}</span>
+              <span class="text-base font-black text-rose-400">{{ race.avg_hr or '--' }} <span class="text-[11px] text-slate-400">/ {{ race.max_hr or '--' }}</span></span>
             </div>
             <div class="bg-slate-950/70 border border-slate-800/80 rounded-xl p-3">
               <span class="text-[10px] text-slate-400 font-sans block">獲得標高</span>
-              <span class="text-base font-black text-amber-300">{% if race.ascent_m is not none %}+{{ race.ascent_m }} m{% else %}--{% endif %}</span>
+              <span class="text-base font-black text-sky-400">{% if race.elev_gain %}+{{ race.elev_gain }} <span class="text-[11px] text-slate-400">m</span>{% else %}--{% endif %}</span>
             </div>
             <div class="bg-slate-950/70 border border-slate-800/80 rounded-xl p-3">
               <span class="text-[10px] text-slate-400 font-sans block">平均ピッチ</span>
-              <span class="text-base font-black text-teal-300">{% if race.avg_cadence is not none %}{{ race.avg_cadence }} spm{% else %}--{% endif %}</span>
+              <span class="text-base font-black text-amber-300">{{ race.avg_cadence or '--' }} <span class="text-[11px] text-slate-400">spm</span></span>
             </div>
             <div class="bg-slate-950/70 border border-slate-800/80 rounded-xl p-3">
               <span class="text-[10px] text-slate-400 font-sans block">使用シューズ</span>
               <span class="text-sm font-bold text-slate-200 font-sans">{{ race.shoes }}</span>
             </div>
           </div>
-          {% endif %}
 
-          <!-- セクション内クイックジャンプ（長大カード用） -->
-          {% if race.status == 'completed' and (race.gps_track or race.deep_report) %}
+          <!-- クイックジャンプ目次 -->
+          {% if race.gps_track or race.detailed_report %}
           <nav aria-label="大会レポート目次" class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
             <span class="text-slate-500 mr-0.5">📑 目次:</span>
             {% if race.gps_track %}
             <a href="#race-sec-map-{{ race.id }}" class="px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-emerald-300 border border-slate-800 transition">🗺️ マップ＆標高</a>
             {% endif %}
-            <a href="#race-sec-splits-{{ race.id }}" class="px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-emerald-300 border border-slate-800 transition">📊 総評＆スプリット</a>
-            {% if race.deep_report %}
-            <a href="#race-sec-deep-{{ race.id }}" class="px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-emerald-300 border border-slate-800 transition">🔬 精密分析</a>
-            <a href="#race-sec-terrain-{{ race.id }}" class="px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-emerald-300 border border-slate-800 transition">⛰️ 地形＆EF</a>
+            {% if race.detailed_report %}
+            <a href="#race-sec-phase-{{ race.id }}" class="px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-emerald-300 border border-slate-800 transition">📊 フェーズ攻略表</a>
+            <a href="#race-sec-terrain-{{ race.id }}" class="px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-emerald-300 border border-slate-800 transition">⛰️ 地形＆心拍</a>
+            <a href="#race-sec-blueprint-{{ race.id }}" class="px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-emerald-300 border border-slate-800 transition">🎯 2027設計図</a>
             {% endif %}
           </nav>
           {% endif %}
+          {% endif %}
 
-          <!-- 大会コース GPS ルートマップ（公認大会コースのみ） -->
+          <!-- DNSカード用（総評 ＋ 公式サバイバルデータ3チップ） -->
+          {% if race.status != 'completed' %}
+          <div class="space-y-3">
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">{{ race.summary }}</p>
+            {% if race.dns_facts %}
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {% for f in race.dns_facts %}
+              <div class="bg-slate-950/75 border border-slate-800/80 rounded-2xl p-3.5 space-y-1">
+                <span class="text-[10px] text-slate-400 font-bold block">{{ f.label }}</span>
+                <div class="text-lg font-black font-mono {{ f.accent }}">{{ f.value }}</div>
+                <p class="text-[11px] text-slate-400 leading-snug">{{ f.sub }}</p>
+              </div>
+              {% endfor %}
+            </div>
+            {% endif %}
+          </div>
+          {% endif %}
+
+          <!-- Block 2: 大会コース GPS ルートマップ ＆ 標高プロファイル（公認大会コースのみ） -->
           {% if race.gps_track %}
           <div id="race-sec-map-{{ race.id }}" class="bg-slate-950/75 border border-slate-800/80 rounded-2xl p-4 space-y-3 scroll-mt-20">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -161,7 +180,7 @@
               data-race-id="{{ race.id }}"></div>
             <script type="application/json" id="race-gps-data-{{ race.id }}">{{ race.gps_track | tojson }}</script>
             <div id="race-gps-legend-{{ race.id }}" class="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-slate-400">
-              <span>⚡ ペース色分け：<span class="text-blue-400 font-bold">■ 遅い (6:20/km〜)</span> ➔ <span class="text-green-400 font-bold">■ 中間 (5:35/km)</span> ➔ <span class="text-red-400 font-bold">■ 速い (5:00/km〜)</span></span>
+              <span>⚡ ペース色分け：<span class="text-blue-400 font-bold">■ 遅い</span> ➔ <span class="text-green-400 font-bold">■ 中間</span> ➔ <span class="text-red-400 font-bold">■ 速い</span></span>
               <span>※公認大会コースのためGPSデータを掲載</span>
             </div>
 
@@ -174,7 +193,7 @@
                   onclick="openRaceElevSpeedModalFromEl(this)"
                   class="text-left text-[11px] font-black text-slate-200 hover:text-emerald-300 transition inline-flex items-center gap-1.5">
                   <span>⛰️ 標高プロファイル × 速度カラー（山の色＝その地点のペース）</span>
-                  <span class="px-1.5 py-0.5 rounded-md bg-slate-800/90 border border-slate-700 text-[10px] font-bold text-emerald-300">🔍 拡大</span>
+                  <span class="px-1.5 py-0.5 rounded-md bg-slate-800/90 border border-slate-700 text-[10px] font-bold text-emerald-300">🔍 横長拡大</span>
                 </button>
                 <span id="race-elev-legend-{{ race.id }}" class="text-[10px] font-mono text-slate-400">
                   <span class="text-blue-400 font-bold">■ 遅い(上り)</span> ➔ <span class="text-green-400 font-bold">■ 中間(巡航)</span> ➔ <span class="text-red-400 font-bold">■ 速い(下り・スパート)</span>
@@ -196,68 +215,15 @@
           </div>
           {% endif %}
 
-          <!-- 総評・ハイライト -->
-          <div id="race-sec-splits-{{ race.id }}" class="grid grid-cols-1 lg:grid-cols-12 gap-5 scroll-mt-20">
-            <div class="lg:col-span-6 space-y-3">
-              <h4 class="text-xs font-black text-slate-300 tracking-wider">📝 大会総評 ＆ ハイライト</h4>
-              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">{{ race.summary }}</p>
-              {% if race.highlights %}
-              <ul class="space-y-1.5 text-xs text-slate-300">
-                {% for hl in race.highlights %}
-                <li class="flex items-start space-x-2">
-                  <span class="text-emerald-400 mt-0.5">•</span>
-                  <span>{{ hl }}</span>
-                </li>
-                {% endfor %}
-              </ul>
-              {% endif %}
-            </div>
-
-            <!-- 5kmスプリット表（ある場合） -->
-            {% if race.splits %}
-            <div class="lg:col-span-6 space-y-2">
-              <h4 class="text-xs font-black text-slate-300 tracking-wider">⏱️ 5km毎スプリット推移</h4>
-              <div class="overflow-x-auto rounded-2xl border border-slate-800/80 bg-slate-950/60">
-                <table class="w-full text-left border-collapse text-xs font-mono">
-                  <thead>
-                    <tr class="border-b border-slate-800 text-[10px] text-slate-400 bg-slate-900/70">
-                      <th class="py-2 px-3">区間</th>
-                      <th class="py-2 px-3">タイム</th>
-                      <th class="py-2 px-3">ペース</th>
-                      <th class="py-2 px-3">心拍</th>
-                      <th class="py-2 px-3 font-sans">メモ</th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-slate-800/60">
-                    {% for sp in race.splits %}
-                    <tr class="hover:bg-slate-900/40">
-                      <td class="py-2 px-3 font-bold text-slate-200 whitespace-nowrap">{{ sp.label }}</td>
-                      <td class="py-2 px-3 text-white font-bold">{{ sp.time }}</td>
-                      <td class="py-2 px-3 text-emerald-400 font-bold">{{ sp.pace }}</td>
-                      <td class="py-2 px-3 text-rose-300">{{ sp.hr }}</td>
-                      <td class="py-2 px-3 font-sans text-[11px] text-slate-400">{{ sp.note }}</td>
-                    </tr>
-                    {% endfor %}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-            {% endif %}
-          </div>
-
-          <!-- 特別詳細分析評価レポート（完走大会の深掘り解析） -->
           {% if race.detailed_report %}
           {% set dr = race.detailed_report %}
-          <div class="pt-5 border-t border-slate-800/80 space-y-5">
-            <!-- 評価ヘッダー -->
-            <div id="race-sec-deep-{{ race.id }}" class="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-amber-950/35 via-slate-900/80 to-emerald-950/30 border border-amber-500/30 rounded-2xl px-4 py-3 scroll-mt-20">
-              <div>
-                <span class="text-[10px] text-amber-300/90 font-bold block">🔬 大会特別・精密分析レポート</span>
-                <p class="text-xs sm:text-sm font-bold text-white">{{ dr.grade_title }}</p>
-              </div>
-            </div>
 
-            <!-- 4大プロ指標カード -->
+          <!-- Block 3: 総評（3行凝縮） ＋ 4大プロ指標 -->
+          <div class="space-y-3">
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed bg-slate-950/60 border border-slate-800/80 rounded-2xl px-4 py-3">
+              {{ race.summary }}
+            </p>
+            {% if dr.key_metrics %}
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               {% for km in dr.key_metrics %}
               <div class="bg-slate-950/80 border border-slate-800/80 rounded-2xl p-3.5 space-y-1">
@@ -267,237 +233,222 @@
               </div>
               {% endfor %}
             </div>
+            {% endif %}
+          </div>
 
-            <!-- 5軸レーダーチャート ＆ 心拍ゾーンバー・最速区間・ピーキング -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-              <!-- 左 (5列): 5軸レーダーチャート -->
-              {% if dr.radar_scores %}
-              <div class="lg:col-span-5 bg-slate-950/75 border border-slate-800/80 rounded-2xl p-4 flex flex-col justify-between space-y-3">
-                <div>
-                  <h4 class="text-xs font-black text-slate-200">🕸️ 5軸パフォーマンス評価（100点満点）</h4>
-                  <p class="text-[11px] text-slate-400 mt-0.5">{{ dr.radar_scores.summary }}</p>
+          <!-- Block 4: 【統合】フェーズ別レース解剖 ＆ 2027 5:00/km攻略表 -->
+          {% if dr.phase_analysis %}
+          <div id="race-sec-phase-{{ race.id }}" class="bg-slate-950/75 border border-slate-800/80 rounded-2xl p-4 space-y-3 scroll-mt-20">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="text-xs font-black text-slate-200">📊 フェーズ別レース解剖 ＆ 2027 5:00/km 攻略配分</h4>
+              <span class="text-[10px] text-slate-400 font-mono">※最初の3kmはウォームアップ基準・実績と次回目標を1表に統合</span>
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-slate-800/80">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-slate-800 text-[10px] text-slate-400 bg-slate-900/70">
+                    <th class="py-2 px-3">フェーズ</th>
+                    <th class="py-2 px-3 font-mono">2026実績 (ペース / HR / EF)</th>
+                    <th class="py-2 px-3">プラン検証</th>
+                    <th class="py-2 px-3 font-mono text-amber-300">2027目標 (5:00/km 制圧)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/60">
+                  {% for row in dr.phase_analysis %}
+                  <tr class="hover:bg-slate-900/40">
+                    <td class="py-2.5 px-3 whitespace-nowrap">
+                      <span class="font-bold text-slate-200 block font-mono">{{ row.phase }}</span>
+                      <span class="text-[10px] text-slate-400">{{ row.role }}</span>
+                    </td>
+                    <td class="py-2.5 px-3 font-mono whitespace-nowrap">
+                      <span class="text-emerald-400 font-black">{{ row.actual_pace }}</span>
+                      <span class="text-slate-500 mx-1">/</span>
+                      <span class="text-rose-300">{{ row.actual_hr }} bpm</span>
+                      <span class="text-slate-500 mx-1">/</span>
+                      <span class="text-sky-300">EF {{ row.actual_ef }}</span>
+                    </td>
+                    <td class="py-2.5 px-3">
+                      <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold {{ row.badge }}">{{ row.verdict }}</span>
+                    </td>
+                    <td class="py-2.5 px-3 font-mono whitespace-nowrap">
+                      <span class="text-amber-300 font-black">{{ row.target_2027 }}</span>
+                      <span class="block text-[10px] text-slate-400">{{ row.target_hr_2027 }}</span>
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          {% endif %}
+
+          <!-- Block 5: 地形別(＋GAP) ＆ 心拍ゾーン・ピーキング・最速区間 -->
+          <div id="race-sec-terrain-{{ race.id }}" class="grid grid-cols-1 lg:grid-cols-12 gap-5 scroll-mt-20">
+            <!-- 左 (6列): 地形別パフォーマンス解剖 (+GAP) -->
+            <div class="lg:col-span-6 bg-slate-950/75 border border-slate-800/80 rounded-2xl p-4 flex flex-col justify-between space-y-3">
+              <div class="space-y-3">
+                <h4 class="text-xs font-black text-slate-200">⛰️ 地形別パフォーマンス解剖（勾配 ±2% 基準 ＋ GAP）</h4>
+                <div class="overflow-x-auto rounded-xl border border-slate-800/80">
+                  <table class="w-full text-left border-collapse text-xs font-mono">
+                    <thead>
+                      <tr class="border-b border-slate-800 text-[10px] text-slate-400 bg-slate-900/70">
+                        <th class="py-2 px-2.5 font-sans">地形</th>
+                        <th class="py-2 px-2">距離</th>
+                        <th class="py-2 px-2">実測</th>
+                        <th class="py-2 px-2 text-amber-300">GAP</th>
+                        <th class="py-2 px-2">HR</th>
+                        <th class="py-2 px-2">歩幅</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800/60">
+                      {% for t in dr.terrain_breakdown %}
+                      <tr class="hover:bg-slate-900/40">
+                        <td class="py-2.5 px-2.5 font-sans font-bold text-slate-200 whitespace-nowrap">{{ t.name }}</td>
+                        <td class="py-2.5 px-2 text-slate-400 whitespace-nowrap text-[11px]">{{ t.dist }}</td>
+                        <td class="py-2.5 px-2 text-emerald-400 font-bold">{{ t.pace }}</td>
+                        <td class="py-2.5 px-2 text-amber-300 font-bold">{{ t.gap }}</td>
+                        <td class="py-2.5 px-2 text-rose-300">{{ t.hr }}</td>
+                        <td class="py-2.5 px-2 text-slate-200">{{ t.stride }}</td>
+                      </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
                 </div>
-                <div class="relative h-56 w-full flex items-center justify-center">
-                  <canvas class="race-radar-chart"
-                    data-labels='{{ dr.radar_scores["labels"] | tojson }}'
-                    data-values='{{ dr.radar_scores["values"] | tojson }}'></canvas>
+              </div>
+              <p class="text-[11px] text-slate-300 leading-relaxed bg-slate-900/70 border border-slate-800/80 rounded-xl p-3">
+                {{ dr.terrain_comment }}
+              </p>
+            </div>
+
+            <!-- 右 (6列): 心拍ゾーンバー ＋ ピーキング ＋ 最速区間 -->
+            <div class="lg:col-span-6 space-y-4">
+              {% if dr.hr_zones %}
+              <div class="bg-slate-950/75 border border-slate-800/80 rounded-2xl p-4 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <h4 class="text-xs font-black text-slate-200">❤️ 心拍ゾーン滞在率（Z1〜Z5）</h4>
+                  <span class="text-[10px] text-slate-400 font-mono">最大心拍 196 bpm 基準</span>
                 </div>
-                <div class="grid grid-cols-5 gap-1 text-center font-mono text-[10px]">
-                  {% for i in range(dr.radar_scores["labels"] | length) %}
-                  <div class="bg-slate-900/80 border border-slate-800 rounded-lg py-1 px-1">
-                    <span class="text-slate-400 block font-sans text-[9px] truncate">{{ dr.radar_scores["labels"][i] }}</span>
-                    <span class="text-emerald-400 font-black">{{ dr.radar_scores["values"][i] }}</span>
+                <div class="w-full h-3.5 rounded-full overflow-hidden flex bg-slate-900 border border-slate-800">
+                  {% for z in dr.hr_zones %}
+                  {% if z.pct > 0 %}
+                  <div class="{{ z.color }} h-full" style="width: {{ z.pct }}%;{% if z.hex %} background-color: {{ z.hex }};{% endif %}" title="{{ z.zone }} ({{ z.label }} bpm): {{ z.pct }}%"></div>
+                  {% endif %}
+                  {% endfor %}
+                </div>
+                <div class="grid grid-cols-5 gap-1.5 font-mono text-[10px] text-center">
+                  {% for z in dr.hr_zones %}
+                  <div class="bg-slate-900/70 border border-slate-800/80 rounded-lg py-1 px-1">
+                    <span class="inline-block w-2 h-2 rounded-full {{ z.color }} mr-0.5" {% if z.hex %}style="background-color: {{ z.hex }};"{% endif %}></span>
+                    <span class="font-bold text-slate-200">{{ z.zone }}</span>
+                    <span class="block text-white font-black">{{ z.pct }}%</span>
+                    <span class="block text-[9px] text-slate-500">{{ z.label }}</span>
                   </div>
                   {% endfor %}
                 </div>
               </div>
               {% endif %}
 
-              <!-- 右 (7列): 心拍ゾーンバー ＋ 最速区間 ＋ 当日朝ピーキング -->
-              <div class="lg:col-span-7 space-y-4">
-                <!-- 心拍ゾーン滞在率バー -->
-                {% if dr.hr_zones %}
-                <div class="bg-slate-950/75 border border-slate-800/80 rounded-2xl p-4 space-y-2.5">
-                  <div class="flex items-center justify-between">
-                    <h4 class="text-xs font-black text-slate-200">❤️ 心拍ゾーン滞在率（Z1〜Z5）</h4>
-                    <span class="text-[10px] text-slate-400 font-mono">最大心拍 196 bpm 基準</span>
+              {% if dr.peaking_snapshot %}
+              <div class="bg-slate-950/75 border border-emerald-500/25 rounded-2xl p-4 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h4 class="text-xs font-black text-emerald-300">🧪 当日朝のピーキング ＆ テーパーレシピ</h4>
+                  <span class="text-[10px] font-mono text-emerald-300 font-bold">TSB {{ dr.peaking_snapshot.morning_tsb }} ({{ dr.peaking_snapshot.tsb_status }})</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2 font-mono text-center text-[11px]">
+                  <div class="bg-slate-900/80 border border-slate-800 rounded-lg py-1.5">
+                    <span class="text-[9px] text-slate-400 font-sans block">当日朝 CTL</span>
+                    <span class="text-white font-black">{{ dr.peaking_snapshot.pre_ctl }}</span>
                   </div>
-                  <div class="w-full h-3.5 rounded-full overflow-hidden flex bg-slate-900 border border-slate-800">
-                    {% for z in dr.hr_zones %}
-                    {% if z.pct > 0 %}
-                    <div class="{{ z.color }} h-full" style="width: {{ z.pct }}%;{% if z.hex %} background-color: {{ z.hex }};{% endif %}" title="{{ z.zone }} ({{ z.label }} bpm): {{ z.pct }}%"></div>
-                    {% endif %}
-                    {% endfor %}
+                  <div class="bg-slate-900/80 border border-slate-800 rounded-lg py-1.5">
+                    <span class="text-[9px] text-slate-400 font-sans block">当日朝 ATL</span>
+                    <span class="text-white font-black">{{ dr.peaking_snapshot.pre_atl }}</span>
                   </div>
-                  <div class="grid grid-cols-5 gap-1.5 font-mono text-[10px] text-center">
-                    {% for z in dr.hr_zones %}
-                    <div class="bg-slate-900/70 border border-slate-800/80 rounded-lg py-1 px-1">
-                      <span class="inline-block w-2 h-2 rounded-full {{ z.color }} mr-0.5" {% if z.hex %}style="background-color: {{ z.hex }};"{% endif %}></span>
-                      <span class="font-bold text-slate-200">{{ z.zone }}</span>
-                      <span class="block text-white font-black">{{ z.pct }}%</span>
-                      <span class="block text-[9px] text-slate-500">{{ z.label }}</span>
-                    </div>
-                    {% endfor %}
+                  <div class="bg-slate-900/80 border border-slate-800 rounded-lg py-1.5">
+                    <span class="text-[9px] text-slate-400 font-sans block">本番 TRIMP</span>
+                    <span class="text-rose-300 font-black">{{ dr.peaking_snapshot.race_trimp }}</span>
                   </div>
                 </div>
-                {% endif %}
-
-                <!-- レース中最速区間ハイライト -->
-                {% if dr.fastest_segments %}
-                <div class="bg-slate-950/75 border border-slate-800/80 rounded-2xl p-4 space-y-2.5">
-                  <h4 class="text-xs font-black text-slate-200">⚡ レース中最速区間ハイライト</h4>
-                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono">
-                    {% for fs in dr.fastest_segments %}
-                    <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-2.5">
-                      <span class="text-[10px] text-slate-400 font-sans block">{{ fs.label }}</span>
-                      <span class="text-base font-black text-amber-300 block mt-0.5">{{ fs.value }}</span>
-                      <span class="text-[9px] text-slate-400 font-sans block mt-0.5 leading-tight">{{ fs.detail }}</span>
-                    </div>
-                    {% endfor %}
-                  </div>
-                </div>
-                {% endif %}
-
-                <!-- 当日朝のピーキング状態 -->
-                {% if dr.peaking_snapshot %}
-                {% set pk = dr.peaking_snapshot %}
-                <div class="bg-slate-950/75 border border-emerald-500/25 rounded-2xl p-4 space-y-2">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <h4 class="text-xs font-black text-emerald-300">🎯 当日朝のピーキング状態（再現可能な調整レシピ）</h4>
-                    <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono text-[10px] font-bold">朝 TSB {{ pk.morning_tsb }}（{{ pk.tsb_status }}）</span>
-                  </div>
-                  <div class="flex flex-wrap items-center gap-3 font-mono text-[11px] text-slate-300">
-                    <span>前日 CTL: <strong class="text-white">{{ pk.pre_ctl }}</strong></span>
-                    <span>前日 ATL: <strong class="text-white">{{ pk.pre_atl }}</strong></span>
-                    <span>レース負荷 TRIMP: <strong class="text-rose-300">{{ pk.race_trimp }}</strong></span>
-                  </div>
-                  <p class="text-[11px] text-slate-300 leading-relaxed">🧭 {{ pk.taper_recipe }}</p>
-                </div>
-                {% endif %}
+                <p class="text-[11px] text-slate-300 leading-snug">{{ dr.peaking_snapshot.taper_recipe }}</p>
               </div>
-            </div>
+              {% endif %}
 
-            <!-- 事前目標プラン vs 実績の対比表 -->
-            {% if dr.plan_vs_actual %}
-            <div class="space-y-2.5">
-              <h4 class="text-xs font-black text-slate-200">📋 事前目標プラン vs 実績 検証表</h4>
-              <div class="overflow-x-auto rounded-2xl border border-slate-800/80 bg-slate-950/60">
-                <table class="w-full text-left border-collapse text-xs font-mono">
-                  <thead>
-                    <tr class="border-b border-slate-800 text-[10px] text-slate-400 bg-slate-900/70">
-                      <th class="py-2 px-3 font-sans">フェーズ</th>
-                      <th class="py-2 px-3">事前プラン</th>
-                      <th class="py-2 px-3">実測結果</th>
-                      <th class="py-2 px-3 font-sans">検証評価</th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-slate-800/60">
-                    {% for pv in dr.plan_vs_actual %}
-                    <tr class="hover:bg-slate-900/40">
-                      <td class="py-2.5 px-3 font-sans font-bold text-slate-200 whitespace-nowrap">{{ pv.phase }}</td>
-                      <td class="py-2.5 px-3 text-slate-400">{{ pv.plan }}</td>
-                      <td class="py-2.5 px-3 text-white font-bold">{{ pv.actual }}</td>
-                      <td class="py-2.5 px-3 font-sans"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ pv.badge }}">{{ pv.verdict }}</span></td>
-                    </tr>
-                    {% endfor %}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-            {% endif %}
-
-            <!-- 地形別パフォーマンス ＆ 4分割スプリット -->
-            <div id="race-sec-terrain-{{ race.id }}" class="grid grid-cols-1 lg:grid-cols-12 gap-5 scroll-mt-20">
-              <!-- 左: 地形別パフォーマンス解剖 -->
-              <div class="lg:col-span-6 space-y-2.5">
-                <h4 class="text-xs font-black text-slate-200">⛰️ 地形別パフォーマンス解剖（勾配 ±2% 基準）</h4>
-                <div class="overflow-x-auto rounded-2xl border border-slate-800/80 bg-slate-950/60">
-                  <table class="w-full text-left border-collapse text-xs font-mono">
-                    <thead>
-                      <tr class="border-b border-slate-800 text-[10px] text-slate-400 bg-slate-900/70">
-                        <th class="py-2 px-3 font-sans">地形</th>
-                        <th class="py-2 px-2.5">距離 (比率)</th>
-                        <th class="py-2 px-2.5">ペース</th>
-                        <th class="py-2 px-2.5">心拍</th>
-                        <th class="py-2 px-2.5">ピッチ/歩幅</th>
-                      </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-800/60">
-                      {% for tb in dr.terrain_breakdown %}
-                      <tr class="hover:bg-slate-900/40">
-                        <td class="py-2 px-3 font-sans font-bold text-slate-200 whitespace-nowrap">{{ tb.name }}</td>
-                        <td class="py-2 px-2.5 text-slate-300 whitespace-nowrap">{{ tb.dist }}</td>
-                        <td class="py-2 px-2.5 text-emerald-400 font-bold">{{ tb.pace }}</td>
-                        <td class="py-2 px-2.5 text-rose-300 font-bold">{{ tb.hr }}</td>
-                        <td class="py-2 px-2.5 text-teal-300 whitespace-nowrap">{{ tb.cadence }} / {{ tb.stride }}</td>
-                      </tr>
-                      {% endfor %}
-                    </tbody>
-                  </table>
-                </div>
-                <p class="text-xs text-slate-300 bg-slate-950/60 border border-slate-800/70 rounded-xl px-3.5 py-2.5 leading-relaxed">
-                  💡 {{ dr.terrain_comment }}
-                </p>
-              </div>
-
-              <!-- 右: 4分割スプリット推移 -->
-              <div class="lg:col-span-6 space-y-2.5">
-                <h4 class="text-xs font-black text-slate-200">📈 4分割スプリット ＆ 効率係数 (EF) 推移</h4>
-                <div class="overflow-x-auto rounded-2xl border border-slate-800/80 bg-slate-950/60">
-                  <table class="w-full text-left border-collapse text-xs font-mono">
-                    <thead>
-                      <tr class="border-b border-slate-800 text-[10px] text-slate-400 bg-slate-900/70">
-                        <th class="py-2 px-3 font-sans">区間</th>
-                        <th class="py-2 px-2.5">ペース</th>
-                        <th class="py-2 px-2.5">心拍</th>
-                        <th class="py-2 px-2.5">効率EF</th>
-                        <th class="py-2 px-2.5 font-sans">評価メモ</th>
-                      </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-800/60">
-                      {% for qs in dr.quarter_splits %}
-                      <tr class="hover:bg-slate-900/40 {% if loop.last %}bg-emerald-950/25{% endif %}">
-                        <td class="py-2 px-3 font-sans font-bold text-slate-200 whitespace-nowrap">{{ qs.label }}</td>
-                        <td class="py-2 px-2.5 font-bold {% if loop.last %}text-amber-300{% else %}text-emerald-400{% endif %}">{{ qs.pace }}</td>
-                        <td class="py-2 px-2.5 text-rose-300">{{ qs.hr }}</td>
-                        <td class="py-2 px-2.5 font-bold {% if loop.last %}text-emerald-300{% else %}text-slate-200{% endif %}">{{ qs.ef }}</td>
-                        <td class="py-2 px-2.5 font-sans text-[11px] text-slate-400">{{ qs.note }}</td>
-                      </tr>
-                      {% endfor %}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-
-            <!-- 3つのプロ視点インサイト（激坂回復・本番ブースト・エネルギー） -->
-            {% if dr.deep_insights %}
-            <div class="space-y-2.5">
-              <h4 class="text-xs font-black text-slate-200">🧠 生理学・実戦ディープインサイト</h4>
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                {% for di in dr.deep_insights %}
-                <div class="bg-slate-950/75 border border-slate-800/80 rounded-2xl p-4 space-y-1.5">
-                  <div class="text-xs font-black text-sky-300">{{ di.icon }} {{ di.title }}</div>
-                  <p class="text-[11px] text-slate-300 leading-relaxed">{{ di.desc }}</p>
+              {% if dr.fastest_segments %}
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono">
+                {% for fs in dr.fastest_segments %}
+                <div class="bg-slate-950/75 border border-slate-800/80 rounded-xl p-2.5">
+                  <span class="text-[10px] text-slate-400 font-sans block">{{ fs.label }}</span>
+                  <span class="text-base font-black text-amber-300 block mt-0.5">{{ fs.value }}</span>
+                  <span class="text-[9px] text-slate-400 font-sans block mt-0.5 leading-tight">{{ fs.detail }}</span>
                 </div>
                 {% endfor %}
               </div>
+              {% endif %}
             </div>
-            {% endif %}
+          </div>
 
-            <!-- 当日の装備・移動・コンディション運用ログ -->
-            {% if dr.operation_log %}
-            <div class="bg-slate-950/60 border border-slate-800/80 rounded-2xl p-4 space-y-2.5">
-              <h4 class="text-xs font-black text-slate-200">🎒 当日の運用・コンディション記録（次回への実戦ナレッジ）</h4>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-                {% for op in dr.operation_log %}
-                <div class="bg-slate-900/70 border border-slate-800/70 rounded-xl px-3 py-2">
-                  <span class="text-[10px] text-slate-400 font-bold block">{{ op.label }}</span>
-                  <span class="text-slate-200 leading-snug block mt-0.5">{{ op.value }}</span>
-                </div>
-                {% endfor %}
+          <!-- Block 6: 【新設】2027ヨロン 1:45:30 攻略「−12分32秒」短縮設計図 -->
+          {% if dr.target_blueprint %}
+          {% set bp = dr.target_blueprint %}
+          <div id="race-sec-blueprint-{{ race.id }}" class="bg-gradient-to-br from-emerald-950/30 via-slate-950/90 to-amber-950/20 border border-emerald-500/30 rounded-2xl p-4 sm:p-5 space-y-4 scroll-mt-20">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 class="text-xs sm:text-sm font-black text-emerald-300">{{ bp.title }}</h4>
+                <p class="text-[11px] text-slate-400 font-mono mt-0.5">{{ bp.subtitle }}</p>
               </div>
             </div>
-            {% endif %}
 
-            <!-- 次のステージへ行くための3つの伸びしろ -->
-            <div class="space-y-2.5">
-              <h4 class="text-xs font-black text-slate-200">🚀 次のステージ（10kmサブ50・ハーフ1時間40分台）への伸びしろ</h4>
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                {% for gp in dr.growth_points %}
-                <div class="bg-slate-950/70 border border-slate-800/80 rounded-2xl p-4 space-y-1.5">
-                  <div class="text-xs font-black text-emerald-300">{{ loop.index }}. {{ gp.title }}</div>
-                  <p class="text-[11px] text-slate-300 leading-relaxed">{{ gp.desc }}</p>
+            <!-- 4要因積み上げバー -->
+            <div class="w-full h-3.5 rounded-full overflow-hidden flex bg-slate-900 border border-slate-800">
+              {% for f in bp.factors %}
+              <div class="h-full" style="width: {{ f.pct }}%; background-color: {{ f.hex }};" title="{{ f.label }}: {{ f.gain }} ({{ f.pct }}%)"></div>
+              {% endfor %}
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {% for f in bp.factors %}
+              <div class="bg-slate-950/80 border border-slate-800/80 rounded-xl p-3 space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-bold text-slate-200">{{ f.label }}</span>
+                  <span class="text-xs font-black font-mono {{ f.text_cls }} shrink-0">{{ f.gain }}</span>
                 </div>
-                {% endfor %}
+                <p class="text-[11px] text-slate-400 leading-snug">{{ f.detail }}</p>
+              </div>
+              {% endfor %}
+            </div>
+
+            <!-- 必要走法スペック対比 ＆ 2027ロードマップ -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 text-[11px]">
+              <div class="lg:col-span-6 bg-slate-900/75 border border-slate-800 rounded-xl px-3.5 py-2.5 space-y-1 font-mono">
+                <span class="text-[10px] text-slate-400 font-sans font-bold block">🦵 5:00/km 達成の必要走法スペック</span>
+                <div class="text-slate-300">2026実績: {{ bp.form_actual }}</div>
+                <div class="text-emerald-300 font-bold">2027目標: {{ bp.form_target }}</div>
+              </div>
+              <div class="lg:col-span-6 bg-slate-900/75 border border-slate-800 rounded-xl px-3.5 py-2.5 flex flex-col justify-center space-y-1">
+                <span class="text-[10px] text-amber-300 font-bold block">🗓️ 2027 通過マイルストーン</span>
+                <div class="text-slate-200 font-bold leading-snug">{{ bp.roadmap }}</div>
               </div>
             </div>
           </div>
           {% endif %}
 
+          <!-- Block 7: 実戦運用ナレッジ帯（重複ゼロの1行チップ） -->
+          {% if dr.operation_chips %}
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            {% for ch in dr.operation_chips %}
+            <div class="bg-slate-950/70 border border-slate-800/80 rounded-xl px-3 py-2.5 flex items-start gap-2">
+              <span class="text-sm shrink-0">{{ ch.icon }}</span>
+              <div class="min-w-0">
+                <span class="text-[10px] text-slate-400 font-bold block">{{ ch.label }}</span>
+                <span class="text-[11px] text-slate-200 leading-snug block">{{ ch.value }}</span>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+
+          {% endif %}
         </article>
         {% endfor %}
       </section>
 
     </div>
-    <!-- END VIEW 5: RACES -->
