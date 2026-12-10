@@ -56,23 +56,41 @@
           <h3 id="elev-modal-title" class="text-sm sm:text-base font-black text-slate-100 truncate">⛰️ 標高プロファイル × 速度カラー</h3>
           <div id="elev-modal-legend" class="flex flex-wrap items-center gap-2 text-[11px] font-mono text-slate-400"></div>
         </div>
-        <div class="flex items-center gap-2">
-          <button type="button" id="elev-modal-hr-btn" onclick="toggleElevModalHr()"
-            class="px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-700 bg-slate-900 text-slate-300 hover:text-white hover:border-rose-500/50 transition">
-            🫀 心拍を重ねる
+        <button type="button" onclick="closeElevSpeedModal()" title="閉じる (Esc)"
+          class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 flex items-center justify-center text-sm font-black transition">
+          ✕
+        </button>
+      </div>
+      <!-- コントロールバー：粒度切替 & 重ね表示トグル -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5 px-4 sm:px-6 py-2.5 border-b border-slate-800/80 bg-slate-900/80">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] font-bold text-slate-400 mr-1">📏 粒度:</span>
+          <div class="inline-flex items-center gap-1 bg-slate-950 border border-slate-800 rounded-xl p-1 text-[11px] font-bold">
+            <button type="button" data-elev-gran="0" onclick="setElevModalGranularity(0)" class="px-2.5 py-1 rounded-lg transition">最小</button>
+            <button type="button" data-elev-gran="0.25" onclick="setElevModalGranularity(0.25)" class="px-2.5 py-1 rounded-lg transition">250m</button>
+            <button type="button" data-elev-gran="0.5" onclick="setElevModalGranularity(0.5)" class="px-2.5 py-1 rounded-lg transition">500m</button>
+            <button type="button" data-elev-gran="1" onclick="setElevModalGranularity(1)" class="px-2.5 py-1 rounded-lg transition">1km</button>
+            <button type="button" id="elev-gran-5km" data-elev-gran="5" onclick="setElevModalGranularity(5)" class="px-2.5 py-1 rounded-lg transition">5km</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-[11px] font-bold text-slate-400">重ね表示:</span>
+          <button type="button" id="elev-modal-pace-btn" onclick="toggleElevModalPace()"
+            class="px-3 py-1 rounded-lg text-xs font-bold border border-slate-700 bg-slate-950 text-slate-300 hover:text-white hover:border-amber-400/60 transition">
+            ⚡ ペース
           </button>
-          <button type="button" onclick="closeElevSpeedModal()" title="閉じる (Esc)"
-            class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 flex items-center justify-center text-sm font-black transition">
-            ✕
+          <button type="button" id="elev-modal-hr-btn" onclick="toggleElevModalHr()"
+            class="px-3 py-1 rounded-lg text-xs font-bold border border-slate-700 bg-slate-950 text-slate-300 hover:text-white hover:border-rose-500/50 transition">
+            🫀 心拍
           </button>
         </div>
       </div>
       <div class="p-3 sm:p-5 bg-slate-950/50">
-        <div class="relative w-full h-[62vh] sm:h-[72vh] min-h-[340px] bg-slate-900/70 rounded-xl p-2 sm:p-4 border border-slate-800/80">
+        <div class="relative w-full h-[58vh] sm:h-[68vh] min-h-[340px] bg-slate-900/70 rounded-xl p-2 sm:p-4 border border-slate-800/80">
           <canvas id="elev-speed-modal-canvas"></canvas>
         </div>
         <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-400 px-1">
-          <span>※グラフ上にカーソルを合わせる（タップする）と各地点の標高・ペース・心拍を確認できます</span>
+          <span id="elev-modal-hint">※グラフ上にカーソルを合わせる（タップする）と各地点の標高・勾配・ペース・心拍を確認できます</span>
           <span>Escキー または 背景クリックで閉じる</span>
         </div>
       </div>

@@ -819,6 +819,7 @@ const {
       }
 
       const labels = dists.map((d) => `${d} km`);
+      const pacesSecAct = speeds.map((s) => (s && Number(s) > 0 ? Math.round(3600 / Number(s)) : null));
       window._currentActElevModalData = {
         title: `⛰️ ${act.date || ''} ${act.title || 'ランニング'} — 標高プロファイル × 速度カラー`,
         legendHtml: `
@@ -826,20 +827,13 @@ const {
           <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-green-400">中: ${kmhToPace(midSpd)}/km</span>
           <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-red-400">速: ${kmhToPace(maxSpd)}/km (${maxSpd.toFixed(1)}km/h)</span>
         `,
-        labels,
-        elevs: alts,
-        fillColors,
-        lineColors,
-        hrs,
-        tooltipBuilder: (i) => {
-          const spd = speeds[i] != null ? `${Number(speeds[i]).toFixed(1)} km/h` : '--';
-          const pace = pacesStr[i] || kmhToPace(speeds[i]);
-          const hr = hrs[i] != null ? `${hrs[i]} bpm` : '--';
-          return [
-            `標高: ${alts[i]} m`,
-            `ペース: ${pace} /km (${spd})`,
-            `心拍: ${hr}`,
-          ];
+        dists: dists.map(Number),
+        elevs: alts.map((v) => (v != null ? Number(v) : 0)),
+        pacesSec: pacesSecAct,
+        hrs: hrs.map((v) => (v != null && !isNaN(Number(v)) ? Number(v) : null)),
+        colorMapper: (ps, alpha) => {
+          const kmh = ps && ps > 0 ? 3600 / ps : midSpd;
+          return spdToRgba(kmh, alpha);
         },
       };
       elevSpeedChart = new Chart(ctx, {
@@ -3753,7 +3747,163 @@ const {
 
     let elevSpeedModalChart = null;
     let elevSpeedModalPayload = null;
+    let elevSpeedModalShowPace = false;
     let elevSpeedModalShowHr = false;
+    let elevSpeedModalGranKm = 0;
+
+    function _aggregateElevSeries(p, binKm) {
+      const n = p.dists.length;
+      if (binKm <= 0 || n < 2) {
+        const labels = p.dists.map((d) => `${Number(d).toFixed(2)} km`);
+        const tooltipTitles = p.dists.map((d) => `${Number(d).toFixed(2)} km 地点`);
+        const grades = p.dists.map((d, i) => {
+          const i0 = Math.max(0, i - 1);
+          const i1 = Math.min(n - 1, i + 1);
+          const dd = (p.dists[i1] - p.dists[i0]) * 1000;
+          if (dd <= 1) return null;
+          return ((p.elevs[i1] - p.elevs[i0]) / dd) * 100;
+        });
+        const fillColors = p.pacesSec.map((ps) => p.colorMapper(ps, 0.42));
+        const lineColors = p.pacesSec.map((ps) => p.colorMapper(ps, 0.96));
+        return {
+          labels,
+          tooltipTitles,
+          elevs: p.elevs,
+          pacesSec: p.pacesSec,
+          hrs: p.hrs,
+          grades,
+          elevDeltas: new Array(n).fill(null),
+          fillColors,
+          lineColors,
+          isBinned: false,
+        };
+      }
+
+      const bins = new Map();
+      for (let i = 0; i < n; i++) {
+        const d = p.dists[i];
+        const idx = Math.floor(d / binKm);
+        if (!bins.has(idx)) {
+          bins.set(idx, {
+            idx,
+            startDist: d,
+            endDist: d,
+            startElev: p.elevs[i],
+            endElev: p.elevs[i],
+            elevSum: 0,
+            elevCnt: 0,
+            paceSum: 0,
+            paceCnt: 0,
+            hrSum: 0,
+            hrCnt: 0,
+          });
+        }
+        const b = bins.get(idx);
+        b.endDist = d;
+        b.endElev = p.elevs[i];
+        if (p.elevs[i] != null && !isNaN(p.elevs[i])) {
+          b.elevSum += p.elevs[i];
+          b.elevCnt++;
+        }
+        if (p.pacesSec[i] != null && p.pacesSec[i] > 120 && p.pacesSec[i] < 900) {
+          b.paceSum += p.pacesSec[i];
+          b.paceCnt++;
+        }
+        if (p.hrs[i] != null && !isNaN(p.hrs[i]) && p.hrs[i] > 40) {
+          b.hrSum += p.hrs[i];
+          b.hrCnt++;
+        }
+      }
+
+      const sorted = Array.from(bins.values()).sort((a, b) => a.idx - b.idx);
+      const labels = [];
+      const tooltipTitles = [];
+      const elevs = [];
+      const pacesSec = [];
+      const hrs = [];
+      const grades = [];
+      const elevDeltas = [];
+
+      sorted.forEach((b, k) => {
+        const rangeStart = (b.idx * binKm).toFixed(binKm < 1 ? 2 : 1);
+        const rangeEnd = Math.min((b.idx + 1) * binKm, p.dists[n - 1]).toFixed(binKm < 1 ? 2 : 1);
+        labels.push(`${rangeEnd} km`);
+        tooltipTitles.push(`${rangeStart} 〜 ${rangeEnd} km 区間`);
+
+        const avgElev = b.elevCnt ? Number((b.elevSum / b.elevCnt).toFixed(1)) : 0;
+        const avgPace = b.paceCnt ? Math.round(b.paceSum / b.paceCnt) : null;
+        const avgHr = b.hrCnt ? Math.round(b.hrSum / b.hrCnt) : null;
+        const prevElev = k > 0 ? sorted[k - 1].endElev : b.startElev;
+        const prevDist = k > 0 ? sorted[k - 1].endDist : b.startDist;
+        const deltaElev = Number((b.endElev - prevElev).toFixed(1));
+        const deltaM = (b.endDist - prevDist) * 1000;
+        const grade = deltaM > 5 ? (deltaElev / deltaM) * 100 : null;
+
+        elevs.push(avgElev);
+        pacesSec.push(avgPace);
+        hrs.push(avgHr);
+        grades.push(grade);
+        elevDeltas.push(deltaElev);
+      });
+
+      const fillColors = pacesSec.map((ps) => p.colorMapper(ps, 0.42));
+      const lineColors = pacesSec.map((ps) => p.colorMapper(ps, 0.96));
+      return {
+        labels,
+        tooltipTitles,
+        elevs,
+        pacesSec,
+        hrs,
+        grades,
+        elevDeltas,
+        fillColors,
+        lineColors,
+        isBinned: true,
+      };
+    }
+
+    function _syncElevModalControls() {
+      const p = elevSpeedModalPayload;
+      if (!p) return;
+      const totalKm = p.dists.length ? p.dists[p.dists.length - 1] : 0;
+      const btn5km = document.getElementById('elev-gran-5km');
+      if (btn5km) {
+        btn5km.classList.toggle('hidden', totalKm < 10);
+      }
+      document.querySelectorAll('[data-elev-gran]').forEach((btn) => {
+        const val = parseFloat(btn.dataset.elevGran);
+        const active = Math.abs(val - elevSpeedModalGranKm) < 1e-6;
+        btn.className = active
+          ? 'px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition'
+          : 'px-2.5 py-1 rounded-lg text-slate-400 hover:text-slate-200 transition';
+      });
+
+      const hasPace = Array.isArray(p.pacesSec) && p.pacesSec.some((v) => v != null && v > 0);
+      const paceBtn = document.getElementById('elev-modal-pace-btn');
+      if (paceBtn) {
+        paceBtn.classList.toggle('hidden', !hasPace);
+        if (elevSpeedModalShowPace && hasPace) {
+          paceBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold border border-amber-400/60 bg-amber-400/20 text-amber-200 transition';
+          paceBtn.textContent = '⚡ ペース (ON)';
+        } else {
+          paceBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold border border-slate-700 bg-slate-950 text-slate-300 hover:text-white hover:border-amber-400/60 transition';
+          paceBtn.textContent = '⚡ ペース';
+        }
+      }
+
+      const hasHr = Array.isArray(p.hrs) && p.hrs.some((v) => v != null && !isNaN(v));
+      const hrBtn = document.getElementById('elev-modal-hr-btn');
+      if (hrBtn) {
+        hrBtn.classList.toggle('hidden', !hasHr);
+        if (elevSpeedModalShowHr && hasHr) {
+          hrBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold border border-rose-500/60 bg-rose-500/20 text-rose-200 transition';
+          hrBtn.textContent = '🫀 心拍 (ON)';
+        } else {
+          hrBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold border border-slate-700 bg-slate-950 text-slate-300 hover:text-white hover:border-rose-500/50 transition';
+          hrBtn.textContent = '🫀 心拍';
+        }
+      }
+    }
 
     function _renderElevSpeedModalChart() {
       const canvas = document.getElementById('elev-speed-modal-canvas');
@@ -3762,34 +3912,29 @@ const {
         elevSpeedModalChart.destroy();
         elevSpeedModalChart = null;
       }
+      _syncElevModalControls();
+
       const p = elevSpeedModalPayload;
-      const hasHr = Array.isArray(p.hrs) && p.hrs.some((v) => v != null && !isNaN(v));
-      const hrBtn = document.getElementById('elev-modal-hr-btn');
-      if (hrBtn) {
-        hrBtn.classList.toggle('hidden', !hasHr);
-        if (elevSpeedModalShowHr && hasHr) {
-          hrBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold border border-rose-500/60 bg-rose-500/20 text-rose-200 transition';
-          hrBtn.textContent = '🫀 心拍表示中 (ON)';
-        } else {
-          hrBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-700 bg-slate-900 text-slate-300 hover:text-white hover:border-rose-500/50 transition';
-          hrBtn.textContent = '🫀 心拍を重ねる';
-        }
-      }
+      const series = _aggregateElevSeries(p, elevSpeedModalGranKm);
+      const hasPace = series.pacesSec.some((v) => v != null && v > 0);
+      const hasHr = series.hrs.some((v) => v != null && !isNaN(v));
+      const showDots = series.isBinned && series.labels.length <= 45;
 
       const datasets = [
         {
           label: '標高 (m) ※色＝走行ペース',
-          data: p.elevs,
+          data: series.elevs,
           yAxisID: 'y',
           borderWidth: 3,
-          tension: 0.25,
-          pointRadius: 0,
+          tension: series.isBinned ? 0.2 : 0.25,
+          pointRadius: showDots ? 3 : 0,
+          pointBackgroundColor: (ctx) => series.lineColors[ctx.dataIndex] || '#34d399',
           pointHoverRadius: 6,
           pointHoverBackgroundColor: '#ffffff',
           fill: 'origin',
-          backgroundColor: (ctx) => _buildHorizontalColorGradient(ctx.chart, p.fillColors),
+          backgroundColor: (ctx) => _buildHorizontalColorGradient(ctx.chart, series.fillColors),
           segment: {
-            borderColor: (ctx) => p.lineColors[ctx.p1DataIndex] || '#34d399',
+            borderColor: (ctx) => series.lineColors[ctx.p1DataIndex] || '#34d399',
           },
         },
       ];
@@ -3797,7 +3942,7 @@ const {
       const scales = {
         x: {
           grid: { color: 'rgba(255, 255, 255, 0.05)' },
-          ticks: { color: '#cbd5e1', maxTicksLimit: 18, font: { size: 11 } },
+          ticks: { color: '#cbd5e1', maxTicksLimit: series.isBinned ? 24 : 18, font: { size: 11 } },
           title: { display: true, text: '走行距離 (km)', color: '#94a3b8', font: { size: 11, weight: 'bold' } },
         },
         y: {
@@ -3808,19 +3953,53 @@ const {
         },
       };
 
+      if (elevSpeedModalShowPace && hasPace) {
+        const validPaces = series.pacesSec.filter((v) => v != null && v > 120 && v < 900);
+        const minP = validPaces.length ? Math.max(180, Math.floor((Math.min(...validPaces) - 15) / 10) * 10) : 240;
+        const maxP = validPaces.length ? Math.min(720, Math.ceil((Math.max(...validPaces) + 15) / 10) * 10) : 450;
+        datasets.push({
+          label: 'ペース (分/km)',
+          data: series.pacesSec,
+          yAxisID: 'yPace',
+          borderColor: 'rgba(251, 191, 36, 0.95)',
+          backgroundColor: 'transparent',
+          borderWidth: 2.2,
+          tension: 0.25,
+          pointRadius: showDots ? 3 : 0,
+          pointBackgroundColor: '#fbbf24',
+          pointHoverRadius: 5,
+          pointHoverBackgroundColor: '#fde68a',
+          fill: false,
+        });
+        scales.yPace = {
+          position: 'right',
+          reverse: true,
+          suggestedMin: minP,
+          suggestedMax: maxP,
+          title: { display: true, text: 'ペース (上ほど速い)', color: '#fcd34d', font: { size: 11, weight: 'bold' } },
+          grid: { drawOnChartArea: false },
+          ticks: {
+            color: '#fcd34d',
+            font: { size: 11 },
+            callback: (v) => `${_fmtPaceSec(v)}`,
+          },
+        };
+      }
+
       if (elevSpeedModalShowHr && hasHr) {
         datasets.push({
           label: '心拍数 (bpm)',
-          data: p.hrs,
+          data: series.hrs,
           yAxisID: 'yHr',
-          borderColor: 'rgba(251, 113, 133, 0.9)',
+          borderColor: 'rgba(251, 113, 133, 0.92)',
           backgroundColor: 'transparent',
           borderWidth: 2,
-          borderDash: [4, 3],
+          borderDash: [5, 3],
           tension: 0.25,
-          pointRadius: 0,
+          pointRadius: showDots ? 2.5 : 0,
+          pointBackgroundColor: '#fb7185',
           pointHoverRadius: 5,
-          pointHoverBackgroundColor: '#fb7185',
+          pointHoverBackgroundColor: '#fda4af',
           fill: false,
         });
         scales.yHr = {
@@ -3833,7 +4012,7 @@ const {
 
       elevSpeedModalChart = new Chart(canvas.getContext('2d'), {
         type: 'line',
-        data: { labels: p.labels, datasets },
+        data: { labels: series.labels, datasets },
         options: {
           responsive: true,
           maintainAspectRatio: false,
@@ -3846,10 +4025,27 @@ const {
               titleFont: { size: 13, weight: 'bold' },
               bodyFont: { size: 12 },
               callbacks: {
-                title: (items) => (items[0] ? `${items[0].label} 地点` : ''),
+                title: (items) => (items[0] ? series.tooltipTitles[items[0].dataIndex] : ''),
                 label: (c) => {
                   if (c.datasetIndex !== 0) return null;
-                  return p.tooltipBuilder(c.dataIndex);
+                  const i = c.dataIndex;
+                  const ps = series.pacesSec[i];
+                  const paceText = ps && ps > 0 ? `${_fmtPaceSec(ps)} /km (${(3600 / ps).toFixed(1)} km/h)` : '--';
+                  const hrText = series.hrs[i] != null ? `${series.hrs[i]} bpm` : '--';
+                  const g = series.grades[i];
+                  let gradeStr = '';
+                  if (g != null && !isNaN(g)) {
+                    const sign = g > 0.2 ? '+' : '';
+                    const tag = g >= 3 ? '🔺急登' : g >= 1 ? '↗上り' : g <= -3 ? '🔻急降下' : g <= -1 ? '↘下り' : '➡平坦';
+                    gradeStr = ` (${sign}${g.toFixed(1)}% ${tag})`;
+                  }
+                  const delta = series.elevDeltas[i];
+                  const deltaStr = delta != null ? ` [区間高低差 ${delta >= 0 ? '+' : ''}${delta}m]` : '';
+                  return [
+                    `⛰️ 標高: ${series.elevs[i]} m${gradeStr}${deltaStr}`,
+                    `⚡ ペース: ${paceText}`,
+                    `🫀 心拍: ${hrText}`,
+                  ];
                 },
               },
             },
@@ -3862,7 +4058,9 @@ const {
       const modal = document.getElementById('elev-speed-modal');
       if (!modal || !payload) return;
       elevSpeedModalPayload = payload;
+      elevSpeedModalShowPace = false;
       elevSpeedModalShowHr = false;
+      elevSpeedModalGranKm = 0;
       const titleEl = document.getElementById('elev-modal-title');
       const legendEl = document.getElementById('elev-modal-legend');
       if (titleEl) titleEl.textContent = payload.title;
@@ -3885,12 +4083,10 @@ const {
       const pts = (data && data.points) || [];
       if (pts.length < 2) return;
 
-      const labels = pts.map((p) => `${p[2]} km`);
-      const elevs = pts.map((p) => (p[5] != null ? p[5] : 0));
-      const paces = pts.map((p) => p[3] || 335);
-      const hrs = pts.map((p) => p[4]);
-      const fillColors = paces.map((ps) => _paceSecToRgba(ps, 0.42));
-      const lineColors = paces.map((ps) => _paceSecToRgba(ps, 0.96));
+      const dists = pts.map((p) => Number(p[2]));
+      const elevs = pts.map((p) => (p[5] != null ? Number(p[5]) : 0));
+      const pacesSec = pts.map((p) => (p[3] ? Number(p[3]) : null));
+      const hrs = pts.map((p) => (p[4] != null ? Number(p[4]) : null));
 
       _openElevSpeedModal({
         title: `⛰️ ${raceTitle || '大会コース'} — 標高プロファイル × 速度カラー`,
@@ -3901,21 +4097,11 @@ const {
           <span>➔</span>
           <span class="text-red-400 font-bold">■ 速い(下り・スパート: 5:00/km〜)</span>
         `,
-        labels,
+        dists,
         elevs,
-        fillColors,
-        lineColors,
+        pacesSec,
         hrs,
-        tooltipBuilder: (idx) => {
-          const ps = paces[idx];
-          const kmh = ps > 0 ? (3600 / ps).toFixed(1) : '--';
-          const hr = hrs[idx] != null ? `${hrs[idx]} bpm` : '--';
-          return [
-            `標高: ${elevs[idx]} m`,
-            `ペース: ${_fmtPaceSec(ps)} /km (${kmh} km/h)`,
-            `心拍: ${hr}`,
-          ];
-        },
+        colorMapper: (ps, alpha) => _paceSecToRgba(ps || 335, alpha),
       });
     }
 
@@ -3923,6 +4109,16 @@ const {
       if (window._currentActElevModalData) {
         _openElevSpeedModal(window._currentActElevModalData);
       }
+    }
+
+    function setElevModalGranularity(km) {
+      elevSpeedModalGranKm = Number(km) || 0;
+      _renderElevSpeedModalChart();
+    }
+
+    function toggleElevModalPace() {
+      elevSpeedModalShowPace = !elevSpeedModalShowPace;
+      _renderElevSpeedModalChart();
     }
 
     function toggleElevModalHr() {
